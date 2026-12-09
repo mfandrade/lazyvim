@@ -47,6 +47,34 @@ nargs = "+",
 desc = "Delete plugins (:PackDel plugin1 plugin2)",
 })
 
+vim.api.nvim_create_user_command("PackClean", function()
+  local non_active = vim.iter(vim.pack.get())
+  :filter(function(x)
+    return not x.active
+  end)
+  :map(function(x)
+    return x.spec.name
+  end)
+  :totable()
+
+  if #non_active == 0 then
+    vim.notify("No non-active plugins found", vim.log.levels.INFO)
+    return
+  end
+
+  local message = "Delete non-active plugins from disk?\n\n- " .. table.concat(non_active, "\n- ")
+  local choice = vim.fn.confirm(message, "&Yes\n&No", 2)
+
+  if choice == 1 then
+    vim.pack.del(non_active)
+    vim.notify(#non_active .. " non-active plugin(s) deleted", vim.log.levels.INFO)
+    -- print(#non_active .. " non-active plugin(s) deleted")
+    vim.api.nvim_exec_autocmds("User", { pattern = "PackChanged" })
+  end
+end, {
+desc = "Delete non-active plugins from disk (:PackClean)",
+})
+
 vim.api.nvim_create_user_command("PackUpdate", function(opts)
   vim.pack.update(#opts.fargs > 0 and opts.fargs or nil)
 end, {
