@@ -52,5 +52,10 @@ vimpack.add({
       })
     end,
   },
-
+  { src = "nvim-treesitter/nvim-treesitter",
+    on = { "BufReadPost", "BufNewFile" },
+    setup = function()
+      require("core.treesitter")
+    end,
+  },
 })

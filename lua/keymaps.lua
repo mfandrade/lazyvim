@@ -71,22 +71,20 @@ end
 map("p", '"_dP', "x", "Paste (without losing yanked text)")
 map("D", '"+d', "x", "Delete selection to clipboard")
 map("Y", '"+y', "x", "Yank selection to clipboard")
-map("aG", ":<C-u>keepjumps normal! ggVG<CR>", "x", "All content")
+map("aG", ":<C-u>keepjumps normal! ggVG<CR>", "x", "All content") -- 0.13 has al builtin object
 map("aG", function()
   local view = vim.fn.winsaveview()
   local last_line = vim.fn.line("$")
 
   vim.schedule(function()
     local new_last = vim.fn.line("$")
-    -- restore line/topline when the buffer has still lines
-    if new_last >= 1 then
+    if new_last >= 1 then -- restore line/topline when the buffer has still lines
       view.lnum = math.min(view.lnum, new_last)
       view.topline = math.min(view.topline, new_last)
       pcall(vim.fn.winrestview, view)
     end
   end)
 
-  -- go to 1st line, begin line selection and go until the last line
   vim.cmd(("keepjumps normal! 1GV%dG"):format(last_line))
 end, "o", "All content")
 

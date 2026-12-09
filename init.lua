@@ -12,7 +12,7 @@ vim.g.loaded_zipPlugin = 1
 vim.g.loaded_tutor_mode_plugin = 1
 vim.g.loaded_remote_plugins = 1
 
--- require("vim._core.ui2").enable({})
+require("vim._core.ui2").enable({})
 
 require("options")
 require("keymaps")
