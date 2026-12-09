@@ -1,3 +1,5 @@
+local debug = false
+
 local function normalize_src(src)
   if type(src) == "string" and not src:match("^https?://") and src:match("^[%w._-]+/[%w._-]+$") then
     return "https://github.com/" .. src
@@ -56,51 +58,35 @@ desc = "Update one or all plugins (:PackUpdate [plugin1 plugin2])",
 -- ---------------------------------------------------------------------------------------------------------------------
 local M = {}
 
-local group = vim.api.nvim_create_augroup("VimPackLazy", { clear = true })
+local group = vim.api.nvim_create_augroup("VimPackLoader", { clear = true })
 
 local function normalize_spec(spec)
   if type(spec) == "string" then
     return { src = normalize_src(spec) }
   end
+
+  assert(type(spec) == "table", "vimpack: spec must be a string or table")
+
   local copy = vim.deepcopy(spec)
-  if type(copy.src) == "string" then
-    copy.src = normalize_src(copy.src)
-  end
-  return copy
-end
+  local raw_src = copy.src or copy[1]
+  copy[1] = nil
 
-local function keymap_opts(km)
-  local opts = vim.tbl_extend("force", {}, type(km.opts) == "table" and km.opts or (type(km[5]) == "table" and km[5] or {}))
-  local desc = km.desc or km[4]
-
-  for k, v in pairs(km) do
-    if type(k) ~= "number" and k ~= "mode" and k ~= "desc" and k ~= "opts" then
-      opts[k] = v
+  if type(raw_src) == "string" then
+    copy.src = normalize_src(raw_src)
+  elseif type(raw_src) == "table" then
+    copy.src = vim.deepcopy(raw_src)
+    if type(copy.src.src) == "string" then
+      copy.src.src = normalize_src(copy.src.src)
     end
   end
 
-  if desc ~= nil and opts.desc == nil then
-    opts.desc = desc
-  end
-
-  return opts
+  assert(copy.src ~= nil, "vimpack: missing plugin source (spec[1] or spec.src)")
+  return copy
 end
 
-local function run_rhs(target)
-  if type(target) == "function" then
-    target()
-  elseif type(target) == "string" then
-    local keys = vim.api.nvim_replace_termcodes(target, true, false, true)
-    vim.api.nvim_feedkeys(keys, "m", false)
-  end
-end
-
-function M.add(spec)
-
-  local item = normalize_spec(spec)
-  local setup = item.setup or function() end
-  local lazy = item.on ~= nil or item.keys ~= nil or item.cmd ~= nil
-
+local function register_one(raw_spec)
+  local spec = normalize_spec(raw_spec)
+  local on_load = spec.config or spec.setup or function() end
   local loaded = false
 
   local function load()
@@ -108,67 +94,63 @@ function M.add(spec)
       return
     end
     loaded = true
-    vim.pack.add({ item.src })
-    setup()
+    if debug then
+      vim.notify("vimpack loading: " .. vim.inspect(spec.src) .. "\n" .. debug.traceback("", 2))
+    end
+    vim.pack.add({ spec.src })
+    on_load()
   end
 
-  if not lazy then
+  -- 1. sync load
+  if not spec.on and not spec.keys and not spec.cmd then
     load()
     return
   end
 
-  if item.on then
-    vim.api.nvim_create_autocmd(item.on, {
+  -- 2. by event (e.g.: BufWinEnter, InsertLeave)
+  if spec.on then
+    vim.api.nvim_create_autocmd(spec.on, {
       group = group,
       once = true,
       callback = load,
-      desc = "Lazy load " .. tostring(type(item.src) == "table" and item.src.src or item.src),
     })
   end
 
-  if item.keys then
-    for _, km in ipairs(item.keys) do
-      local keymap = km[1]
-      local target = km[2]
-      local mode = km.mode or km[3] or "n"
-      local opts = keymap_opts(km)
-
+  -- 3. by keys (e.g.: <leader>gg)
+  if spec.keys then
+    for _, km in ipairs(spec.keys) do
+      local keymap, target, mode, desc, opts = km[1], km[2], km[3] or "n", km[4], km[5]
+      local km_opts = vim.tbl_extend("force", { silent = true, desc = desc }, opts or {})
       vim.keymap.set(mode, keymap, function()
         load()
-        run_rhs(target)
-      end, opts)
+        if type(target) == "function" then
+          target()
+        elseif type(target) == "string" then
+          local keys = vim.api.nvim_replace_termcodes(target, true, false, true)
+          vim.api.nvim_feedkeys(keys, "m", false)
+        end
+      end, km_opts)
     end
   end
 
-  if item.cmd then
-    local cmds = type(item.cmd) == "table" and item.cmd or { item.cmd }
+  -- 4. by user defined command
+  if spec.cmd then
+    local cmds = type(spec.cmd) == "table" and spec.cmd or { spec.cmd }
     for _, name in ipairs(cmds) do
       vim.api.nvim_create_user_command(name, function(args)
         pcall(vim.api.nvim_del_user_command, name)
         load()
-        vim.cmd(name .. (args.args ~= "" and (" " .. args.args) or ""))
-      end, { nargs = "*" })
+        local bang = args.bang and "!" or ""
+        local cmd_line = name .. bang .. (args.args ~= "" and (" " .. args.args) or "")
+        vim.cmd(cmd_line)
+      end, { nargs = "*", bang = true })
     end
   end
 end
 
-function M.plugins()
-  local plugins_dir = vim.fn.stdpath("config") .. "/lua/plugins"
-  if vim.fn.isdirectory(plugins_dir) ~= 1 then
-    return
-  end
-
-  local names = {}
-  for name, item_type in vim.fs.dir(plugins_dir) do
-    if item_type == "file" and name:match("%.lua$") and name ~= "init.lua" then
-      local mod_name = name:gsub("%.lua$", "")
-      table.insert(names, mod_name)
-    end
-  end
-  table.sort(names)
-
-  for _, name in ipairs(names) do
-    require("plugins." .. name)
+function M.add(plugins)
+  for _, spec in ipairs(plugins) do
+    register_one(spec)
   end
 end
 
