@@ -33,6 +33,24 @@ vimpack.add({
     setup = function()
       require("tabout").setup({})
     end,
-  }
-})
+  },
+  { src = "catgoose/nvim-colorizer.lua",
+    on = "BufReadPre",
+    setup = function()
+      require("colorizer").setup({
+        user_commands = false,
+        options = {
+          parsers = {
+            css_fn = true,
+            xterm = { enable = true },
+          },
+          display = {
+            mode = "virtualtext",
+            virtualtext = { position = "after" },
+          },
+        },
+      })
+    end,
+  },
 
+})

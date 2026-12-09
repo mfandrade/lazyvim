@@ -10,6 +10,7 @@ vim.cmd("colorscheme catppuccin")
 
 -- Editor behavior
 vim.g.have_nerd_font = true
+vim.o.termguicolors = true
 vim.o.clipboard = "unnamedplus"
 vim.o.mouse = ""
 vim.o.modelines = 2
