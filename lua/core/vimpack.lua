@@ -89,16 +89,36 @@ local function register_one(raw_spec)
   local on_load = spec.config or spec.setup or function() end
   local loaded = false
 
+  local function is_installed()
+    local repo_name = type(spec.src) == "string" and spec.src:match("([^/]+)$") or nil
+    if not repo_name then
+      return true
+    end
+    local clean_name = repo_name:gsub("%.git$", "")
+    for _, pack in ipairs(vim.pack.get()) do
+      if pack.spec and pack.spec.name == clean_name then
+        return true
+      end
+    end
+    return false
+  end
+
   local function load()
     if loaded then
-      return
+      return true
     end
-    loaded = true
     if debug then
       vim.notify("vimpack loading: " .. vim.inspect(spec.src) .. "\n" .. debug.traceback("", 2))
     end
     vim.pack.add({ spec.src })
+
+    if not is_installed() then
+      return false
+    end
+
+    loaded = true
     on_load()
+    return true
   end
 
   -- 1. sync load
@@ -122,7 +142,9 @@ local function register_one(raw_spec)
       local keymap, target, mode, desc, opts = km[1], km[2], km[3] or "n", km[4], km[5]
       local km_opts = vim.tbl_extend("force", { silent = true, desc = desc }, opts or {})
       vim.keymap.set(mode, keymap, function()
-        load()
+        if not load() then
+          return
+        end
         if type(target) == "function" then
           target()
         elseif type(target) == "string" then
