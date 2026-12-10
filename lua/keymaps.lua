@@ -171,7 +171,6 @@ map("<C-Down>", function() resize_v("down") end)
 map("<C-Right>", function() resize_h("right") end)
 map("<C-Left>", function() resize_h("left") end)
 
-map("<leader><leader>", ":find ", "n", "Find file", { silent = false })
 map("<leader>e", function()
   for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
     local buf = vim.api.nvim_win_get_buf(win)
@@ -183,6 +182,7 @@ map("<leader>e", function()
   vim.cmd.Vexplore()
 end)
 map("<leader>c", ":lcd ", "n", "Change local dir", { silent = false })
+map("<leader>ff", ":find ", "n", "Find file", { silent = false })
 map("<leader>f/", ":grep ", "n", "Grep in files", { silent = false })
 map("<leader>fw", function()
   local word = vim.fn.expand("<cword>")
@@ -216,7 +216,8 @@ for n = 1, 9 do
 end
 
 map("<leader>fb", ":buffer ", "n", "Find buffer", { silent = false })
-map("<leader>bD", "<cmd>bdelete<CR>")
+map("<leader>bb", "<C-^>")
+map("<leader>bD", "<cmd>bdelete!<CR>")
 map("<leader>bd", function()
   local current = vim.api.nvim_get_current_buf()
   local listed = vim.fn.getbufinfo({ buflisted = 1 })
@@ -233,7 +234,7 @@ map("<leader>bo", function()
     end
   end
 end)
-map("<leader>bi", function()
+map("<leader>bh", function()
   local visible = {}
   for _, win in ipairs(vim.api.nvim_list_wins()) do
     visible[vim.api.nvim_win_get_buf(win)] = true
