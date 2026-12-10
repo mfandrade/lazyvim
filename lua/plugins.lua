@@ -78,4 +78,10 @@ vimpack.add({
       require("core.treesitter")
     end,
   },
+  { src = "neovim/nvim-lspconfig",
+    on = { "BufReadPost", "BufNewFile" },
+    setup = function()
+      require("core.lspconfig")
+    end,
+  },
 })
