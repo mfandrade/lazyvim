@@ -40,7 +40,7 @@ map("AA", "GA", "n", "Append to the end of buffer")
 map("kj", "<Esc>", "i", "Shortcut to <Esc>")
 map("<leader>s", "<cmd>update<CR>", "n", "Save file")
 map("<leader>S", "<cmd>noautocmd update<CR>", "n", "Save file (no autocmd)")
--- map("<leader>a", "<cmd>wall<CR>", "n", "Save all files")
+map("<leader>a", "<cmd>wall<CR>", "n", "Save all files")
 map("<leader>q", "<cmd>quit<CR>", "n", "Quit window")
 
 local blackhole = {
