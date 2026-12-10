@@ -62,9 +62,12 @@ vimpack.add({
     setup = function()
       require("screenkey").setup({
         win_opts = {
+          relative = "editor",
+          row = 5,
+          col = vim.o.columns - 1,
           width = 30,
           height = 1,
-          border = "rounded",
+          title = "",
         },
       })
     end,
