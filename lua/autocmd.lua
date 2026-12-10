@@ -153,3 +153,12 @@ vim.api.nvim_create_autocmd("BufWritePre", {
     end)
   end,
 })
+
+-- vim.api.nvim_create_autocmd("LspAttach", {
+--   desc = "Plain behaviour of LSP on attach",
+--   callback = function(ev)
+--     vim.bo[ev.buf].formatexpr = nil
+--     vim.bo[ev.buf].omnifunc = nil
+--     vim.lsp.document_color.enable(false, { bufnr = ev.buf })
+--   end,
+-- })
