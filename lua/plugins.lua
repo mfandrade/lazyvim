@@ -52,6 +52,11 @@ vimpack.add({
       })
     end,
   },
+  { src = "xiyaowong/transparent.nvim",
+    setup = function()
+      vim.keymap.set("n", "<leader>T", "<cmd>TransparentToggle<CR>", { desc = "Toggle transparent" })
+    end,
+  },
   { src = "NStefan002/screenkey.nvim",
     cmd = "Screenkey",
     setup = function()
