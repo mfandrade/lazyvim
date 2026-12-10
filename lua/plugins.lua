@@ -52,6 +52,18 @@ vimpack.add({
       })
     end,
   },
+  { src = "NStefan002/screenkey.nvim",
+    cmd = "Screenkey",
+    setup = function()
+      require("screenkey").setup({
+        win_opts = {
+          width = 30,
+          height = 1,
+          border = "rounded",
+        },
+      })
+    end,
+  },
   { src = "nvim-treesitter/nvim-treesitter",
     on = { "BufReadPost", "BufNewFile" },
     setup = function()
