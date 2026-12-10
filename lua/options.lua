@@ -1,11 +1,4 @@
 -- Default colorscheme
-vim.api.nvim_create_autocmd("ColorScheme", {
-  group = vim.api.nvim_create_augroup("TransparentBackground", { clear = true }),
-  callback = function()
-    vim.api.nvim_set_hl(0, "Normal", { bg = "NONE", ctermbg = "NONE" })
-    vim.api.nvim_set_hl(0, "NormalFloat", { bg = "NONE", ctermbg = "NONE" })
-  end,
-})
 vim.cmd("colorscheme catppuccin")
 
 -- Editor behavior
@@ -115,7 +108,9 @@ vim.o.foldtext = "v:lua.custom_fold_text()"
 vim.opt.fillchars:append({ foldclose = "▶", foldopen = "▼", foldsep = "│", fold = " " })
 
 -- Command and file completion
+vim.o.autocomplete = false
 vim.o.completeopt = "menuone,fuzzy,noselect,noinsert"
+vim.opt.complete:append("o") -- omni function
 vim.o.wildmenu = true
 vim.o.wildmode = "longest,full"
 vim.o.wildcharm = 26 -- <C-z> to trigger wildmenu inside mappings

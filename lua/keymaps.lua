@@ -88,6 +88,8 @@ map("aG", function()
   vim.cmd(("keepjumps normal! 1GV%dG"):format(last_line))
 end, "o", "All content")
 
+map("<C-Space>", "<C-x><C-o>", "i", "Omni completion")
+
 map("+", "zo")
 map("-", "zc")
 map("<", "<gv", "x")
