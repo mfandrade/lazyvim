@@ -66,7 +66,11 @@ vim.api.nvim_create_user_command("PackClean", function()
   local choice = vim.fn.confirm(message, "&Yes\n&No", 2)
 
   if choice == 1 then
-    vim.pack.del(non_active)
+    local ok, err = pcall(vim.pack.del, non_active)
+    if not ok then
+      vim.notify("PackClean error: " .. tostring(err), vim.log.levels.ERROR)
+      return
+    end
     vim.notify(#non_active .. " non-active plugin(s) deleted", vim.log.levels.INFO)
     vim.api.nvim_exec_autocmds("User", { pattern = "PackChanged" })
   end
