@@ -71,8 +71,8 @@ end
 map("p", '"_dP', "x", "Paste (without losing yanked text)")
 map("D", '"+d', "x", "Delete selection to clipboard")
 map("Y", '"+y', "x", "Yank selection to clipboard")
-map("aG", ":<C-u>keepjumps normal! ggVG<CR>", "x", "All content") -- 0.13 has al builtin object
-map("aG", function()
+map("al", ":<C-u>keepjumps normal! ggVG<CR>", "x", "All lines") -- 0.13 has al builtin object
+map("al", function()
   local view = vim.fn.winsaveview()
   local last_line = vim.fn.line("$")
 
@@ -86,7 +86,7 @@ map("aG", function()
   end)
 
   vim.cmd(("keepjumps normal! 1GV%dG"):format(last_line))
-end, "o", "All content")
+end, "o", "All lines")
 
 map("<C-Space>", "<C-x><C-o>", "i", "Omni completion")
 
@@ -181,7 +181,7 @@ map("<leader>e", function()
   end
   vim.cmd.Vexplore()
 end)
-map("<leader>c", ":lcd ", "n", "Change local dir", { silent = false })
+-- map("<leader>c", ":lcd ", "n", "Change local dir", { silent = false })
 map("<leader>ff", ":find ", "n", "Find file", { silent = false })
 map("<leader>f/", ":grep ", "n", "Grep in files", { silent = false })
 map("<leader>fw", function()
@@ -206,11 +206,13 @@ for key, spec in pairs(fileatts) do
   end, "n", "Copy " .. spec[2] .. " to clipboard")
 end
 
-map("[<Tab>", "<cmd>tabprev<CR>")
-map("]<Tab>", "<cmd>tabnext<CR>")
 map("<leader><Tab><Tab>", "<cmd>tabnew<CR>")
 map("<leader><Tab>d", "<cmd>tabclose<CR>")
 map("<leader><Tab>o", "<cmd>tabonly<CR>")
+map("<leader><Tab>n", "<cmd>tabnext<CR>")
+map("<leader><Tab>p", "<cmd>tabprev<CR>")
+map("[<Tab>", "<cmd>tabprev<CR>")
+map("]<Tab>", "<cmd>tabnext<CR>")
 for n = 1, 9 do
   map("<leader><Tab>" .. n, n .. "gt")
 end
@@ -257,6 +259,6 @@ map("<leader>l", toggle_vim_opt("number"), "n", "Toggle line numbers")
 map("<leader>L", toggle_vim_opt("relativenumber"), "n", "Toggle relative line numbers")
 map("<leader>w", toggle_vim_opt("wrap"), "n", "Toggle line wrap")
 map("<leader>t", toggle_vim_opt("expandtab"), "n", "Toggle expandtab")
-map("<leader>c", function()
-  vim.wo.conceallevel = (vim.wo.conceallevel + 1) % 4
-end, "n", "Toggle conceal level")
+-- map("<leader>c", function()
+--   vim.wo.conceallevel = (vim.wo.conceallevel + 1) % 4
+-- end, "n", "Toggle conceal level")
