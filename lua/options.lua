@@ -6,6 +6,7 @@ vim.g.have_nerd_font = true
 vim.o.termguicolors = true
 vim.o.clipboard = "unnamedplus"
 vim.o.mouse = ""
+vim.o.confirm = true
 vim.o.modelines = 2
 vim.o.tildeop = true
 vim.o.timeoutlen = 500
@@ -49,7 +50,6 @@ vim.o.sidescrolloff = 10
 vim.opt.diffopt:append("linematch:60")
 
 -- Viewport
-vim.o.lazyredraw = true
 vim.o.cmdheight = 1
 vim.o.laststatus = 3
 vim.o.showmode = false -- already present in statusline
@@ -92,18 +92,20 @@ vim.o.foldlevel = 99
 vim.o.foldlevelstart = 99
 vim.o.foldnestmax = 10
 _G.custom_fold_text = function()
-  local first_line = vim.api.nvim_buf_get_lines(0, vim.v.foldstart - 1, vim.v.foldstart, false)[1] or ""
+  local line = vim.api.nvim_buf_get_lines(0, vim.v.foldstart - 1, vim.v.foldstart, false)[1] or ""
   if vim.wo.foldmethod == "marker" then
-    local marker = vim.opt.foldmarker:get()[1]
-    local escaped = marker:gsub("([^%w])", "%%%1")
-    first_line = first_line:gsub("%s*" .. escaped .. ".*", "")
+    local open_marker = vim.wo.foldmarker:match("^([^,]+)") or "{{{"
+    local escaped = vim.pesc(open_marker)
+    line = line:gsub("%s*" .. escaped .. "%d*%s*$", "")
   end
-  first_line = first_line:gsub("%s+$", "")
-  local foldclose = vim.opt.fillchars:get().foldclose or "+"
-  first_line = foldclose .. first_line:sub(2)
+  line = line:gsub("%s+$", "")
+
+  local foldclose = vim.opt.fillchars:get().foldclose or "▶"
   local count = vim.v.foldend - vim.v.foldstart
-  local label = count == 1 and " line" or " lines"
-  return first_line .. "... +" .. count .. label
+  local suffix = count == 1 and " line" or " lines"
+
+  local rest = vim.fn.strcharpart(line, 1) -- remove exatamente 1 caractere (UTF-8 safe)
+  return string.format("%s%s ... +%d%s", foldclose, rest, count, suffix)
 end
 vim.o.foldtext = "v:lua.custom_fold_text()"
 vim.opt.fillchars:append({ foldclose = "▶", foldopen = "▼", foldsep = "│", fold = " " })
