@@ -1,4 +1,4 @@
-local debug = false
+local trace = false
 
 local function normalize_src(src)
   if type(src) == "string" and not src:match("^https?://") and src:match("^[%w._-]+/[%w._-]+$") then
@@ -134,7 +134,7 @@ local function register_one(raw_spec)
     if loaded then
       return true
     end
-    if debug then
+    if trace then
       vim.notify("vimpack loading: " .. vim.inspect(spec.src) .. "\n" .. debug.traceback("", 2))
     end
     vim.pack.add({ spec.src })
