@@ -1,6 +1,27 @@
 local vimpack = require("core.vimpack")
 
 vimpack.add({
+  { src = "nvim-treesitter/nvim-treesitter",
+    on = { "FileType" },
+    setup = function()
+      require("core.treesitter")
+    end,
+  },
+  { src = "neovim/nvim-lspconfig",
+    on = { "FileType" },
+    setup = function()
+      require("core.lspconfig")
+    end,
+  },
+  --
+  { src = "xiyaowong/transparent.nvim",
+    setup = function()
+      require("transparent").setup({
+        exclude_groups = { "CursorLine" },
+      })
+      vim.keymap.set("n", "<leader>T", "<cmd>TransparentToggle<CR>", { desc = "Toggle transparent" })
+    end,
+  },
   { src = "chrisgrieser/nvim-spider",
     keys = {
       { "w", function() require("spider").motion("w") end, { "n", "o", "x" } },
@@ -35,7 +56,7 @@ vimpack.add({
     end,
   },
   { src = "catgoose/nvim-colorizer.lua",
-    on = "BufReadPre",
+    on = "FileType",
     setup = function()
       require("colorizer").setup({
         user_commands = false,
@@ -52,11 +73,6 @@ vimpack.add({
       })
     end,
   },
-  { src = "xiyaowong/transparent.nvim",
-    setup = function()
-      vim.keymap.set("n", "<leader>T", "<cmd>TransparentToggle<CR>", { desc = "Toggle transparent" })
-    end,
-  },
   { src = "NStefan002/screenkey.nvim",
     cmd = "Screenkey",
     setup = function()
@@ -70,18 +86,6 @@ vimpack.add({
           title = "",
         },
       })
-    end,
-  },
-  { src = "nvim-treesitter/nvim-treesitter",
-    on = { "BufReadPost", "BufNewFile" },
-    setup = function()
-      require("core.treesitter")
-    end,
-  },
-  { src = "neovim/nvim-lspconfig",
-    on = { "BufReadPost", "BufNewFile" },
-    setup = function()
-      require("core.lspconfig")
     end,
   },
 })
