@@ -10,13 +10,13 @@ vim.api.nvim_create_autocmd("BufWinEnter", {
     if vim.bo[ev.buf].buftype == "help" then
       vim.cmd.wincmd("T")
       local win = vim.api.nvim_get_current_win()
-      vim.wo[win].scrolloff = 1
+      vim.wo[win].scrolloff = 3
       vim.cmd("normal! zt")
       local opts = { buffer = ev.buf, silent = true, nowait = true }
       vim.keymap.set("n", "<Tab>", [[/\v\|[^|]+\|<CR>:nohlsearch<CR>]], opts)
       vim.keymap.set("n", "<S-Tab>", [[?\v\|[^|]+\|<CR>:nohlsearch<CR>]], opts)
       vim.keymap.set("n", "<CR>", "<C-]>", opts)
-      vim.keymap.set("n", "q", "<cmd>tabclose<CR>", opts)
+      vim.keymap.set("n", "q", "<cmd>bdelete<CR>", opts)
     end
   end,
 })
@@ -95,9 +95,7 @@ vim.api.nvim_create_autocmd("VimResized", {
   desc = "Equalize window splits on terminal resize",
   group = augroup("EqualizeSplits"),
   callback = function()
-    local current_tab = vim.api.nvim_get_current_tabpage()
-    vim.cmd("tabdo wincmd =")
-    vim.api.nvim_set_current_tabpage(current_tab)
+    vim.cmd("wincmd =")
   end,
 })
 
@@ -142,6 +140,9 @@ vim.api.nvim_create_autocmd("BufWritePre", {
   desc = "Trim trailing spaces on save",
   group = augroup("TrimTrailingSpaces"),
   callback = function(ev)
+    if vim.bo[ev.buf].buftype ~= "" or not vim.bo[ev.buf].modified then
+      return
+    end
     if vim.list_contains(ignored_filetypes, vim.bo[ev.buf].filetype) then
       return
     end
