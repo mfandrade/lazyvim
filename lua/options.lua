@@ -59,6 +59,7 @@ vim.o.cursorline = true
 vim.o.number = true
 vim.o.relativenumber = true
 vim.o.winblend = 10
+require("core.statusline").setup()
 
 -- Indentation
 vim.o.tabstop = 2
