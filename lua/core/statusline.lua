@@ -106,7 +106,8 @@ local function get_git_branch()
   if not branch or branch == "" then
     return ""
   end
-  return " " .. branch
+  local icon = vim.g.have_nerd_font and " " or ""
+  return " " .. icon .. branch .. " "
 end
 
 -- 3. Diagnósticos do LSP (Erros e Warnings)
