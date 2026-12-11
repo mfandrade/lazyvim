@@ -35,27 +35,27 @@ end
 vim.api.nvim_create_user_command("PackAdd", function(opts)
   vim.pack.add(vim.tbl_map(normalize_src, opts.fargs))
 end, {
-nargs = "+",
-desc = "Add plugins (:PackAdd user/repo1 https://github.com/user/repo2)",
+  nargs = "+",
+  desc = "Add plugins (:PackAdd user/repo1 https://github.com/user/repo2)",
 })
 
 vim.api.nvim_create_user_command("PackDel", function(opts)
   vim.pack.del(opts.fargs)
 end, {
-complete = complete_plugins,
-nargs = "+",
-desc = "Delete plugins (:PackDel plugin1 plugin2)",
+  complete = complete_plugins,
+  nargs = "+",
+  desc = "Delete plugins (:PackDel plugin1 plugin2)",
 })
 
 vim.api.nvim_create_user_command("PackClean", function()
   local non_active = vim.iter(vim.pack.get())
-  :filter(function(x)
-    return not x.active
-  end)
-  :map(function(x)
-    return x.spec.name
-  end)
-  :totable()
+      :filter(function(x)
+        return not x.active
+      end)
+      :map(function(x)
+        return x.spec.name
+      end)
+      :totable()
 
   if #non_active == 0 then
     vim.notify("No non-active plugins found", vim.log.levels.INFO)
@@ -68,19 +68,18 @@ vim.api.nvim_create_user_command("PackClean", function()
   if choice == 1 then
     vim.pack.del(non_active)
     vim.notify(#non_active .. " non-active plugin(s) deleted", vim.log.levels.INFO)
-    -- print(#non_active .. " non-active plugin(s) deleted")
     vim.api.nvim_exec_autocmds("User", { pattern = "PackChanged" })
   end
 end, {
-desc = "Delete non-active plugins from disk (:PackClean)",
+  desc = "Delete non-active plugins from disk (:PackClean)",
 })
 
 vim.api.nvim_create_user_command("PackUpdate", function(opts)
   vim.pack.update(#opts.fargs > 0 and opts.fargs or nil)
 end, {
-complete = complete_plugins,
-nargs = "*",
-desc = "Update one or all plugins (:PackUpdate [plugin1 plugin2])",
+  complete = complete_plugins,
+  nargs = "*",
+  desc = "Update one or all plugins (:PackUpdate [plugin1 plugin2])",
 })
 
 -- ---------------------------------------------------------------------------------------------------------------------
