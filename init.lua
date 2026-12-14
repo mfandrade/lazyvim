@@ -398,6 +398,44 @@ do
 
   -- buffers
   map("<leader>fb", ":buffer ", "n", "Find buffer", { silent = false })
+  local function listed_bufs()
+    local list = {}
+    for _, info in ipairs(vim.fn.getbufinfo({ buflisted = 1 })) do
+      table.insert(list, info.bufnr)
+    end
+    return list
+  end
+
+  local function current_buf_index(bufs)
+    local cur = vim.api.nvim_get_current_buf()
+    for i, bufnr in ipairs(bufs) do
+      if bufnr == cur then
+        return i
+      end
+    end
+    return nil
+  end
+
+  local function bnext_no_wrap()
+    local bufs = listed_bufs()
+    local idx = current_buf_index(bufs)
+    if not idx or idx >= #bufs then
+      return
+    end
+    vim.cmd.bnext()
+  end
+
+  local function bprev_no_wrap()
+    local bufs = listed_bufs()
+    local idx = current_buf_index(bufs)
+    if not idx or idx <= 1 then
+      return
+    end
+    vim.cmd.bprevious()
+  end
+
+  map("]b", bnext_no_wrap, "n", "Next buffer")
+  map("[b", bprev_no_wrap, "n", "Prev buffer")
   map("<leader>bb", "<C-^>", "n", "Switch back to recent buffer")
   map("<leader>bD", "<cmd>bdelete!<CR>", "n", "Delete buffer (and close pane)")
   map("<leader>bd", function()
