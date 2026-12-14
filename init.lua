@@ -1041,7 +1041,10 @@ do
       on = "BufReadPost",
       setup = function()
         local gitsigns = require("gitsigns")
-        gitsigns.setup()
+        gitsigns.setup({
+          current_line_blame = true,
+          current_line_blame_formatter = "<summary> [<author_time:%R>]",
+        })
 
         vim.keymap.set("n", "[h", function()
           if vim.wo.diff then vim.cmd.normal({ "[h", bang = true }) else gitsigns.nav_hunk("prev") end
@@ -1061,9 +1064,10 @@ do
         vim.keymap.set("n", "<leader>hD", function() gitsigns.diffthis("~") end)
         vim.keymap.set("n", "<leader>hq", gitsigns.setqflist)
         vim.keymap.set("n", "<leader>hQ", function() gitsigns.setqflist("all") end)
-        vim.keymap.set("n", "<leader>hb", function() gitsigns.blame_line({ full = true }) end)
-        vim.keymap.set("n", "<leader>hB", gitsigns.toggle_current_line_blame)
+        -- vim.keymap.set("n", "<leader>hb", function() gitsigns.blame_line({ full = true }) end)
+        vim.keymap.set("n", "<leader>hb", gitsigns.toggle_current_line_blame)
         vim.keymap.set("n", "<leader>hw", gitsigns.toggle_word_diff)
+
         vim.keymap.set({ "o", "x" }, "ih", gitsigns.select_hunk) -- object
 
         local no_trim_ft = {
