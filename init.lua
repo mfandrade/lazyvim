@@ -219,6 +219,7 @@ do
   map("<C-S-s>", "<cmd>noautocmd update<CR>", "n", "Save file (no autocmd)")
   map("<leader>a", "<cmd>wall<CR>", "n", "Save all files")
   map("<leader>q", "<cmd>quit<CR>", "n", "Quit window")
+  map("<leader>Q", "<cmd>qall<CR>", "n", "Quit all windows")
 
   -- quick appends
   for _, ch in ipairs({ ",", ";", "\\", ":", ")" }) do
@@ -493,8 +494,8 @@ do
   map("<leader>T", "<cmd>TransparentToggle<CR>", "n", "Toggle transparent background")
   map("<leader>gg", "<cmd>LazyGit<CR>", "n", "Open LazyGit")
 
-  --  See `:help vim.diagnostic.Opts`
-  map("<leader>d", vim.diagnostic.setloclist, "n", "Open diagnostic quickfix list")
+  map("<leader>d", vim.diagnostic.setloclist, "n", "Open diagnostic quickfix list") -- :help vim.diagnostic.Opts
+  map("<leader>ca", vim.lsp.buf.code_action, 'n', 'LSP Code Action')
 
   map("<Down>", function()
     return vim.fn.pumvisible() == 1 and "<C-n>" or "<Nop>"
