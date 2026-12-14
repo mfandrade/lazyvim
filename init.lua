@@ -182,6 +182,13 @@ do
   vim.g.mapleader = ' '
   vim.g.maplocalleader = '\\'
 
+  --- Wrapper function for vim.keymap.set.
+  -- @param keymap #string or #string[] the keymap to be defined (lhs).
+  -- @param target #string or #function what that mapping will point to (rhs).
+  -- @param mode #string the mode in which this mapping will be created (default: 'n').
+  -- @param desc #string the textual description of this mapping (default: '').
+  -- @param opts #table other options for the mapping, like { remap = true, silent = false } (default: {}).
+  -- @return nil
   local function map(keymap, target, mode, desc, opts)
     local options = vim.tbl_extend('force', { silent = true, remap = false, desc = desc or '' }, opts or {})
       vim.keymap.set(mode or 'n', keymap, target, options)
