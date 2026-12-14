@@ -169,11 +169,10 @@ do
     [vim.diagnostic.severity.HINT] = "H",
   }
 
-vim.diagnostic.config({
-  signs = {
-    text = signs,
-  },
-})
+  vim.diagnostic.config({
+    signs = { text = signs, },
+    virtual_text = true,
+  })
   -- }}}
 
 end -- }}}
