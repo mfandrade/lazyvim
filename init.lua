@@ -435,8 +435,21 @@ do
   end
 
   map("<leader>v", toggle_vim_opt("list"), "n", "Toggle invisible characters")
-  map("<leader>L", toggle_vim_opt("number"), "n", "Toggle line numbers")
-  map("<leader>l", toggle_vim_opt("relativenumber"), "n", "Toggle relative line numbers")
+  map("<leader>l", function()
+    local nu = vim.wo.number
+    local rnu = vim.wo.relativenumber
+
+    if not nu and not rnu then -- no numbering -> normal numbering
+      vim.wo.number = true
+      vim.wo.relativenumber = false
+    elseif nu and not rnu then -- normal numbering -> relative numbering
+      vim.wo.number = true
+      vim.wo.relativenumber = true
+    else -- relative numbering -> no numbering
+      vim.wo.number = false
+      vim.wo.relativenumber = false
+    end
+  end, "n", "Toggle line numbering")
   map("<leader>w", toggle_vim_opt("wrap"), "n", "Toggle line wrap")
   map("<leader>t", toggle_vim_opt("expandtab"), "n", "Toggle expandtab")
   map("<leader>T", "<cmd>TransparentToggle<CR>", "n", "Toggle transparent background")
@@ -559,24 +572,6 @@ do
     group = augroup("EqualizeSplits"),
     callback = function()
       vim.cmd("wincmd =")
-    end,
-  })
-
-  vim.api.nvim_create_autocmd("OptionSet", {
-    desc = "Keep line numbers and relative line numbers consistent",
-    group = augroup("NumberToggleSync"),
-    pattern = { "number", "relativenumber" },
-    callback = function(ev)
-      local win = ev.win ~= 0 and ev.win or 0
-      if ev.match == "number" and not vim.wo[win].number then
-        if vim.wo[win].relativenumber then
-          vim.wo[win].relativenumber = false
-        end
-      elseif ev.match == "relativenumber" and vim.wo[win].relativenumber then
-        if not vim.wo[win].number then
-          vim.wo[win].number = true
-        end
-      end
     end,
   })
 
