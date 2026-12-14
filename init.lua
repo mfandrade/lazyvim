@@ -3,7 +3,7 @@ if vim.loader then vim.loader.enable() end
 
 require('vim._core.ui2').enable({})
 
--- 0) DISABLINGS ------------------------------------------------------------------------------------------------- {{{
+-- 0 ###DISABLINGS ------------------------------------------------------------------------------------------------ {{{
 do
   vim.g.loaded_perl_provider = 0 -- disable providers
   vim.g.loaded_ruby_provider = 0
@@ -16,7 +16,7 @@ do
   vim.g.loaded_remote_plugins = 1
 
 end -- }}}
--- 1) OPTIONS ---------------------------------------------------------------------------------------------------- {{{
+-- 1 ###OPTIONS --------------------------------------------------------------------------------------------------- {{{
 do
   vim.cmd.colorscheme 'catppuccin' -- set colorscheme first to avoid flickering
 
@@ -144,7 +144,7 @@ do
   vim.o.completeopt = 'menu,fuzzy,noselect,noinsert'
   vim.opt.complete:append('o') -- omni function
   vim.o.wildmenu = true
-  vim.o.wildmode = 'longest,full'
+  vim.o.wildmode = 'longest:full,full'
   vim.o.wildcharm = 26 -- <C-z> to trigger wildmenu inside mappings
   vim.opt.iskeyword:append('-')
   vim.opt.path:append('**')
@@ -177,7 +177,7 @@ do
   -- }}}
 
 end -- }}}
--- 2) KEYMAPS ---------------------------------------------------------------------------------------------------- {{{
+-- 2 ###KEYMAPS --------------------------------------------------------------------------------------------------- {{{
 do
   vim.g.mapleader = ' '
   vim.g.maplocalleader = '\\'
@@ -512,7 +512,7 @@ do
   end, 'i', 'Accept selected completion item', { expr = true })
 
 end -- }}}
--- 3) AUTOCOMMANDS ----------------------------------------------------------------------------------------------- {{{
+-- 3 ###AUTOCOMMANDS ---------------------------------------------------------------------------------------------- {{{
 do
   local function augroup(name)
     return vim.api.nvim_create_augroup('autocmd_' .. name, { clear = true })
@@ -640,7 +640,7 @@ do
   })
 
 end -- }}}
--- 4) HELPERS ---------------------------------------------------------------------------------------------------- {{{
+-- 4 ###HELPERS --------------------------------------------------------------------------------------------------- {{{
 local vim_pack_add = nil
 do
   local trace = false
@@ -919,7 +919,7 @@ do
   end
 
 end -- }}}
--- 5) PLUGINS ---------------------------------------------------------------------------------------------------- {{{
+-- 5 ###PLUGINS --------------------------------------------------------------------------------------------------- {{{
 do
   vim_pack_add({
     { require('core.treesitter') },
