@@ -23,6 +23,7 @@ do
   -- Editor behavior {{{
   vim.g.have_nerd_font = true
   vim.o.termguicolors = true
+  vim.o.visualbell = true
   vim.o.clipboard = "unnamedplus"
   vim.o.mouse = ""
   vim.o.confirm = true
