@@ -682,291 +682,293 @@ do
 end -- }}}
 -- 4-#PLUGINS ------------------------------------------------------------------------------------------------------- {{{
 do
-  local trace = false
-  local builds = {}
-  local plugin_load_group = vim.api.nvim_create_augroup('PluginLoadGroup', { clear = true })
+  local vim_pack_add = nil -- {{{1
+  do
+    local trace = false
+    local builds = {}
+    local plugin_load_group = vim.api.nvim_create_augroup('PluginLoadGroup', { clear = true })
 
-  local function normalize_src(src)
-    if type(src) == 'string' and not src:match('^https?://') and src:match('^[%w._-]+/[%w._-]+$') then
-      return 'https://github.com/' .. src
+    local function normalize_src(src)
+      if type(src) == 'string' and not src:match('^https?://') and src:match('^[%w._-]+/[%w._-]+$') then
+        return 'https://github.com/' .. src
+      end
+      return src
     end
-    return src
-  end
 
-  local function extract_plugin_name(src)
-    if type(src) ~= 'string' then
-      return nil
+    local function extract_plugin_name(src)
+      if type(src) ~= 'string' then
+        return nil
+      end
+      local repo_name = src:match('([^/]+)$')
+      return repo_name and repo_name:gsub('%.git$', '') or nil
     end
-    local repo_name = src:match('([^/]+)$')
-    return repo_name and repo_name:gsub('%.git$', '') or nil
-  end
 
-  local function get_installed_plugins()
-    local names = {}
-    local seen = {}
-    local pack_root = vim.fn.stdpath('data') .. '/site/pack'
-    for _, dir in ipairs(vim.fn.glob(pack_root .. '/*/*/*', false, true)) do
-      if vim.fn.isdirectory(dir) == 1 then
-        local name = vim.fn.fnamemodify(dir, ':t')
-        if not seen[name] then
-          seen[name] = true
-          table.insert(names, name)
+    local function get_installed_plugins()
+      local names = {}
+      local seen = {}
+      local pack_root = vim.fn.stdpath('data') .. '/site/pack'
+      for _, dir in ipairs(vim.fn.glob(pack_root .. '/*/*/*', false, true)) do
+        if vim.fn.isdirectory(dir) == 1 then
+          local name = vim.fn.fnamemodify(dir, ':t')
+          if not seen[name] then
+            seen[name] = true
+            table.insert(names, name)
+          end
         end
       end
+      table.sort(names)
+      return names
     end
-    table.sort(names)
-    return names
-  end
 
-  local function completion_plugins(arg)
-    local name_filter = function(name)
-      return name:find(arg, 1, true) == 1
+    local function completion_plugins(arg)
+      local name_filter = function(name)
+        return name:find(arg, 1, true) == 1
+      end
+      return vim.tbl_filter(name_filter, get_installed_plugins())
     end
-    return vim.tbl_filter(name_filter, get_installed_plugins())
-  end
 
-  local function run_build(name, cmd, cwd)
-    local result = vim.system(cmd, { cwd = cwd }):wait()
-    if result.code ~= 0 then
-      local stderr = result.stderr or ''
-      local stdout = result.stdout or ''
-      local output = stderr ~= '' and stderr or stdout
-      if output == '' then
-        output = 'No output from build command.'
-      end
-      vim.notify(('Build failed for %s:\n%s'):format(name, output), vim.log.levels.ERROR)
-    end
-  end
-
-  vim.api.nvim_create_autocmd('PackChanged', {
-    group = plugin_load_group,
-    callback = function(ev)
-      local name = ev.data and ev.data.spec and ev.data.spec.name
-      local kind = ev.data and ev.data.kind
-      if not name or (kind ~= 'install' and kind ~= 'update') then
-        return
-      end
-
-      local custom = builds[name]
-      if type(custom) == 'function' then
-        custom(ev.data.path, ev.data)
-        return
-      elseif type(custom) == 'table' then
-        run_build(name, custom, ev.data.path)
-        return
-      end
-
-      if name == 'nvim-treesitter' then
-        if not ev.data.active then
-          vim.cmd.packadd('nvim-treesitter')
+    local function run_build(name, cmd, cwd)
+      local result = vim.system(cmd, { cwd = cwd }):wait()
+      if result.code ~= 0 then
+        local stderr = result.stderr or ''
+        local stdout = result.stdout or ''
+        local output = stderr ~= '' and stderr or stdout
+        if output == '' then
+          output = 'No output from build command.'
         end
-        pcall(vim.cmd, 'TSUpdate')
+        vim.notify(('Build failed for %s:\n%s'):format(name, output), vim.log.levels.ERROR)
       end
-    end,
-  })
+    end
 
-  -- user commands
-  vim.api.nvim_create_user_command('PackAdd', function(opts)
-    vim.pack.add(vim.tbl_map(normalize_src, opts.fargs))
-  end, {
-    nargs = '+',
-    desc = 'Add plugins (:PackAdd user/repo1 https://github.com/user/repo2)',
-  })
+    vim.api.nvim_create_autocmd('PackChanged', {
+      group = plugin_load_group,
+      callback = function(ev)
+        local name = ev.data and ev.data.spec and ev.data.spec.name
+        local kind = ev.data and ev.data.kind
+        if not name or (kind ~= 'install' and kind ~= 'update') then
+          return
+        end
 
-  vim.api.nvim_create_user_command('PackDel', function(opts)
-    vim.pack.del(opts.fargs)
-  end, {
-    complete = completion_plugins,
-    nargs = '+',
-    desc = 'Delete plugins (:PackDel plugin1 plugin2)',
-  })
+        local custom = builds[name]
+        if type(custom) == 'function' then
+          custom(ev.data.path, ev.data)
+          return
+        elseif type(custom) == 'table' then
+          run_build(name, custom, ev.data.path)
+          return
+        end
 
-  vim.api.nvim_create_user_command('PackPrune', function()
-    local non_active = vim.iter(vim.pack.get())
+        if name == 'nvim-treesitter' then
+          if not ev.data.active then
+            vim.cmd.packadd('nvim-treesitter')
+          end
+          pcall(vim.cmd, 'TSUpdate')
+        end
+      end,
+    })
+
+    -- user commands
+    vim.api.nvim_create_user_command('PackAdd', function(opts)
+      vim.pack.add(vim.tbl_map(normalize_src, opts.fargs))
+    end, {
+        nargs = '+',
+        desc = 'Add plugins (:PackAdd user/repo1 https://github.com/user/repo2)',
+      })
+
+    vim.api.nvim_create_user_command('PackDel', function(opts)
+      vim.pack.del(opts.fargs)
+    end, {
+        complete = completion_plugins,
+        nargs = '+',
+        desc = 'Delete plugins (:PackDel plugin1 plugin2)',
+      })
+
+    vim.api.nvim_create_user_command('PackPrune', function()
+      local non_active = vim.iter(vim.pack.get())
         :filter(function(x) return not x.active end)
         :map(function(x) return x.spec.name end)
         :totable()
 
-    if #non_active == 0 then
-      vim.notify('No non-active plugins found', vim.log.levels.INFO)
-      return
-    end
-
-    local message = 'Delete non-active plugins from disk?\n\n- ' .. table.concat(non_active, '\n- ')
-    local choice = vim.fn.confirm(message, '&Yes\n&No', 2)
-
-    if choice == 1 then
-      local ok, err = pcall(vim.pack.del, non_active)
-      if not ok then
-        vim.notify('PackPrune error: ' .. tostring(err), vim.log.levels.ERROR)
+      if #non_active == 0 then
+        vim.notify('No non-active plugins found', vim.log.levels.INFO)
         return
       end
-      vim.notify(#non_active .. ' non-active plugin(s) deleted', vim.log.levels.INFO)
-      vim.api.nvim_exec_autocmds('User', { pattern = 'PackChanged' })
-    end
-  end, {
-    desc = 'Delete non-active plugins from disk (:PackPrune)',
-  })
 
-  vim.api.nvim_create_user_command('PackUpdate', function(opts)
-    vim.pack.update(#opts.fargs > 0 and opts.fargs or nil)
-  end, {
-    complete = completion_plugins,
-    nargs = '*',
-    desc = 'Update one or all plugins (:PackUpdate [plugin1 plugin2])',
-  })
+      local message = 'Delete non-active plugins from disk?\n\n- ' .. table.concat(non_active, '\n- ')
+      local choice = vim.fn.confirm(message, '&Yes\n&No', 2)
 
-  local skip_dialog = true
-
-  -- poorman's plugins lazy loader
-  local function normalize_spec(spec)
-    if type(spec) == 'string' then
-      return { src = normalize_src(spec) }
-    end
-
-    assert(type(spec) == 'table', 'plugin: spec must be a string or table')
-    local copy = vim.deepcopy(spec)
-    local raw_src = copy.src or copy[1]
-    copy[1] = nil
-
-    -- specs from other files are supported as { require('core.treesitter') }
-    if type(raw_src) == 'table' and (raw_src.src or raw_src[1]) then
-      local mod_spec = vim.deepcopy(raw_src)
-      local mod_src = mod_spec.src or mod_spec[1]
-      mod_spec[1] = nil
-      if type(mod_src) == 'string' then
-        mod_spec.src = normalize_src(mod_src)
+      if choice == 1 then
+        local ok, err = pcall(vim.pack.del, non_active)
+        if not ok then
+          vim.notify('PackPrune error: ' .. tostring(err), vim.log.levels.ERROR)
+          return
+        end
+        vim.notify(#non_active .. ' non-active plugin(s) deleted', vim.log.levels.INFO)
+        vim.api.nvim_exec_autocmds('User', { pattern = 'PackChanged' })
       end
-      copy = vim.tbl_deep_extend('force', mod_spec, copy)
+    end, {
+        desc = 'Delete non-active plugins from disk (:PackPrune)',
+      })
+
+    vim.api.nvim_create_user_command('PackUpdate', function(opts)
+      vim.pack.update(#opts.fargs > 0 and opts.fargs or nil)
+    end, {
+        complete = completion_plugins,
+        nargs = '*',
+        desc = 'Update one or all plugins (:PackUpdate [plugin1 plugin2])',
+      })
+
+    local skip_dialog = true
+
+    -- poorman's plugins lazy loader
+    local function normalize_spec(spec)
+      if type(spec) == 'string' then
+        return { src = normalize_src(spec) }
+      end
+
+      assert(type(spec) == 'table', 'plugin: spec must be a string or table')
+      local copy = vim.deepcopy(spec)
+      local raw_src = copy.src or copy[1]
+      copy[1] = nil
+
+      -- specs from other files are supported as { require('core.treesitter') }
+      if type(raw_src) == 'table' and (raw_src.src or raw_src[1]) then
+        local mod_spec = vim.deepcopy(raw_src)
+        local mod_src = mod_spec.src or mod_spec[1]
+        mod_spec[1] = nil
+        if type(mod_src) == 'string' then
+          mod_spec.src = normalize_src(mod_src)
+        end
+        copy = vim.tbl_deep_extend('force', mod_spec, copy)
+        return copy
+      end
+
+      if type(raw_src) == 'string' then
+        copy.src = normalize_src(raw_src)
+      elseif type(raw_src) == 'table' and type(raw_src.src) == 'string' then
+        copy.src = vim.deepcopy(raw_src)
+        copy.src.src = normalize_src(copy.src.src)
+      end
+
+      assert(copy.src ~= nil, 'plugin: missing plugin source (spec[1] or spec.src)')
       return copy
     end
 
-    if type(raw_src) == 'string' then
-      copy.src = normalize_src(raw_src)
-    elseif type(raw_src) == 'table' and type(raw_src.src) == 'string' then
-      copy.src = vim.deepcopy(raw_src)
-      copy.src.src = normalize_src(copy.src.src)
-    end
+    local function register_one(raw_spec)
+      local spec = normalize_spec(raw_spec)
+      local on_load = spec.setup or spec.config or function() end
+      local loaded = false
 
-    assert(copy.src ~= nil, 'plugin: missing plugin source (spec[1] or spec.src)')
-    return copy
-  end
+      local plugin_name = spec.name or extract_plugin_name(spec.src)
+      if plugin_name and spec.build then
+        builds[plugin_name] = spec.build
+      end
 
-  local function register_one(raw_spec)
-    local spec = normalize_spec(raw_spec)
-    local on_load = spec.setup or spec.config or function() end
-    local loaded = false
+      local function is_installed()
+        local repo_name = extract_plugin_name(spec.src)
+        if not repo_name then
+          return true
+        end
+        local matches = vim.fn.glob(vim.fn.stdpath('data') .. '/site/pack/*/*/' .. repo_name, false, true)
+        return #matches > 0
+      end
 
-    local plugin_name = spec.name or extract_plugin_name(spec.src)
-    if plugin_name and spec.build then
-      builds[plugin_name] = spec.build
-    end
+      local loading = false
+      local function load()
+        if loaded or loading then
+          return loaded
+        end
+        if type(spec.src) ~= 'string' or spec.src == '' then
+          vim.notify('plugin: invalid spec.src' .. '\n' .. debug.traceback('', 1), vim.log.levels.ERROR)
+          return false
+        end
 
-    local function is_installed()
-      local repo_name = extract_plugin_name(spec.src)
-      if not repo_name then
+        loading = true
+        if trace then
+          vim.notify('plugin: loading ' .. vim.inspect(spec.src) .. '\n' .. debug.traceback('', 2))
+        end
+        local ok, err = pcall(vim.pack.add, { spec.src }, { confirm = !skip_dialog })
+        loading = false
+
+        if not ok then
+          vim.notify('plugin: vim.pack.add failed: ' .. tostring(err), vim.log.levels.ERROR)
+          return false
+        end
+
+        if not is_installed() then
+          return false
+        end
+
+        loaded = true
+        on_load()
         return true
       end
-      local matches = vim.fn.glob(vim.fn.stdpath('data') .. '/site/pack/*/*/' .. repo_name, false, true)
-      return #matches > 0
-    end
 
-    local loading = false
-    local function load()
-      if loaded or loading then
-        return loaded
-      end
-      if type(spec.src) ~= 'string' or spec.src == '' then
-        vim.notify('plugin: invalid spec.src' .. '\n' .. debug.traceback('', 1), vim.log.levels.ERROR)
-        return false
+      -- 1. sync load
+      if not spec.on and not spec.keys and not spec.cmd then
+        load()
+        return
       end
 
-      loading = true
-      if trace then
-        vim.notify('plugin: loading ' .. vim.inspect(spec.src) .. '\n' .. debug.traceback('', 2))
-      end
-      local ok, err = pcall(vim.pack.add, { spec.src }, { confirm = !skip_dialog })
-      loading = false
-
-      if not ok then
-        vim.notify('plugin: vim.pack.add failed: ' .. tostring(err), vim.log.levels.ERROR)
-        return false
+      -- 2. by event (eg.: BufWinEnter, FileType)
+      if spec.on then
+        vim.api.nvim_create_autocmd(spec.on, {
+          group = plugin_load_group,
+          once = true,
+          callback = load,
+        })
       end
 
-      if not is_installed() then
-        return false
+      -- 3. by keys (eg.: <leader>gd)
+      if spec.keys then
+        for _, entry in ipairs(spec.keys) do
+          local keymap, target, mode, desc, opts = entry[1], entry[2], entry[3] or 'n', entry[4], entry[5]
+          local full_opts = vim.tbl_extend('force', { silent = true, desc = desc }, opts or {})
+          vim.keymap.set(mode, keymap, function()
+            if not load() then
+              return
+            end
+            if type(target) == 'function' then
+              target()
+            elseif type(target) == 'string' then
+              local keys = vim.api.nvim_replace_termcodes(target, true, false, true)
+              vim.api.nvim_feedkeys(keys, 'm', false)
+            end
+          end, full_opts)
+        end
       end
 
-      loaded = true
-      on_load()
-      return true
-    end
-
-    -- 1. sync load
-    if not spec.on and not spec.keys and not spec.cmd then
-      load()
-      return
-    end
-
-    -- 2. by event (eg.: BufWinEnter, FileType)
-    if spec.on then
-      vim.api.nvim_create_autocmd(spec.on, {
-        group = plugin_load_group,
-        once = true,
-        callback = load,
-      })
-    end
-
-    -- 3. by keys (eg.: <leader>gd)
-    if spec.keys then
-      for _, entry in ipairs(spec.keys) do
-        local keymap, target, mode, desc, opts = entry[1], entry[2], entry[3] or 'n', entry[4], entry[5]
-        local full_opts = vim.tbl_extend('force', { silent = true, desc = desc }, opts or {})
-        vim.keymap.set(mode, keymap, function()
-          if not load() then
-            return
-          end
-          if type(target) == 'function' then
-            target()
-          elseif type(target) == 'string' then
-            local keys = vim.api.nvim_replace_termcodes(target, true, false, true)
-            vim.api.nvim_feedkeys(keys, 'm', false)
-          end
-        end, full_opts)
+      -- 4. by plugin defined command
+      if spec.cmd then
+        local cmds = type(spec.cmd) == 'table' and spec.cmd or { spec.cmd }
+        for _, name in ipairs(cmds) do
+          vim.api.nvim_create_user_command(name, function(args)
+            pcall(vim.api.nvim_del_user_command, name)
+            load()
+            local bang = args.bang and '!' or ''
+            local cmd_line = name .. bang .. (args.args ~= '' and (' ' .. args.args) or '')
+            vim.cmd(cmd_line)
+          end, { nargs = '*', bang = true })
+        end
       end
     end
 
-    -- 4. by plugin defined command
-    if spec.cmd then
-      local cmds = type(spec.cmd) == 'table' and spec.cmd or { spec.cmd }
-      for _, name in ipairs(cmds) do
-        vim.api.nvim_create_user_command(name, function(args)
-          pcall(vim.api.nvim_del_user_command, name)
-          load()
-          local bang = args.bang and '!' or ''
-          local cmd_line = name .. bang .. (args.args ~= '' and (' ' .. args.args) or '')
-          vim.cmd(cmd_line)
-        end, { nargs = '*', bang = true })
+    vim_pack_add = function(plugins)
+      for _, spec in ipairs(plugins or {}) do
+        register_one(spec)
       end
     end
-  end
 
-  vim_pack_add = function(plugins)
-    for _, spec in ipairs(plugins or {}) do
-      register_one(spec)
-    end
-  end
+  end -- 1}}}
 
-end -- }}}
--- 5 ###PLUGINS --------------------------------------------------------------------------------------------------- {{{
-do
   vim_pack_add({
     { require('core.treesitter') },
     { require('core.lspconfig') },
     -- ------------------------------
+    -- deps
     { src = 'nvim-lua/plenary.nvim' },
     -- ui
-    { src = 'folke/tokyonight.nvim',
+    { src = 'folke/tokyonight.nvim', -- default colorscheme
       setup = function()
         vim.cmd.colorscheme 'tokyonight-storm'
       end
