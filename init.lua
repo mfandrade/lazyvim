@@ -172,6 +172,7 @@ do
 
   vim.diagnostic.config({
     signs = { text = signs, },
+    float = { border = "rounded" },
     virtual_text = true,
   })
   -- }}}
@@ -536,8 +537,8 @@ do
   -- map(']d', function() vim.diagnostic.jump({ count = 1 }) end, 'n', 'Next diagnostic')
   -- map('[D', function() vim.diagnostic.jump({ count = -math.huge }) end, 'n', 'First diagnostic')
   -- map(']D', function() vim.diagnostic.jump({ count = math.huge }) end, 'n', 'Last diagnostic')
-  map('<leader>D', vim.diagnostic.setloclist, 'n', 'Diagnostics list')
-  map('<leader>d', vim.diagnostic.open_float, 'n', 'Diagnostics of the current line')
+  map('gD', vim.diagnostic.setloclist, 'n', 'Diagnostics list')
+  map('gd', vim.diagnostic.open_float, 'n', 'Diagnostics of the current line')
 
   map('<Down>', function()
     return vim.fn.pumvisible() == 1 and '<C-n>' or '<Nop>'
