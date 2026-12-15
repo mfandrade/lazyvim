@@ -18,7 +18,7 @@ do
 end -- }}}
 -- 1 ###OPTIONS --------------------------------------------------------------------------------------------------- {{{
 do
-  vim.cmd.colorscheme 'catppuccin' -- set colorscheme first to avoid flickering
+  -- vim.cmd.colorscheme 'catppuccin' -- set colorscheme first to avoid flickering
 
   -- Editor behavior {{{
   vim.g.have_nerd_font = true
@@ -969,6 +969,11 @@ do
     -- ------------------------------
     { src = 'nvim-lua/plenary.nvim' },
     -- ui
+    { src = 'folke/tokyonight.nvim',
+      setup = function()
+        vim.cmd.colorscheme 'tokyonight-storm'
+      end
+    },
     { src = 'xiyaowong/transparent.nvim', -- {{{
       cmd = { 'TransparentToggle' },
       setup = function()
