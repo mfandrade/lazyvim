@@ -495,14 +495,49 @@ do
   map('<leader>T', '<cmd>TransparentToggle<CR>', 'n', 'Toggle transparent background')
   map('<leader>gg', '<cmd>LazyGit<CR>', 'n', 'Open LazyGit')
 
-  -- diagnostics & LSP (padrões nativos do Neovim como [d, ]d, <C-w>d e gr* ficam comentados)
-  -- map('[d', ..., 'n', 'Prev diagnostic (padrão Neovim)')
-  -- map(']d', ..., 'n', 'Next diagnostic (padrão Neovim)')
-  -- map('<C-w>d', ..., 'n', 'Diagnostic float (padrão Neovim)')
-  -- map('gra', vim.lsp.buf.code_action, { 'n', 'x' }, 'Code action (padrão Neovim)')
-  map('<leader>d', vim.diagnostic.setloclist, 'n', 'Diagnostics location list')
-  map('<leader>cd', vim.diagnostic.open_float, 'n', 'Line diagnostics')
-  map('<leader>ca', vim.lsp.buf.code_action, 'n', 'LSP Code Action')
+  -- lsp and diagnostics
+  -- map('gra', vim.lsp.buf.code_action, { 'n', 'x' }, 'Code action')
+  del('gra')
+  map('ga', vim.lsp.buf.code_action, { 'n', 'x' }, 'Code action')
+
+  -- map('gri', vim.lsp.buf.implementation, 'n', 'Goto implementation')
+  del('gri')
+  map('gi', vim.lsp.buf.implementation, 'n', 'Goto implementation')
+
+  -- map('grn', vim.lsp.buf.rename, 'n', 'Rename symbol')
+  del('grn')
+  map('gr', vim.lsp.buf.rename, 'n', 'Rename symbol')
+
+  -- map('grr', vim.lsp.buf.references, 'n', 'References')
+  del('grr')
+  map('gR', vim.lsp.buf.references, 'n', 'References')
+
+  -- map('grt', vim.lsp.buf.type_definition, 'n', 'Goto type definition')
+  del('grt')
+  map('gt', vim.lsp.buf.type_definition, 'n', 'Goto type definition')
+
+  -- map('grx', vim.lsp.codelens.run, 'n', 'Run codelens')
+  del('grx')
+  map('gC', vim.lsp.codelens.run, 'n', 'Run codelens')
+
+  -- map('gO', vim.lsp.buf.document_symbol, 'n', 'Document symbols')
+  del('gO')
+  map('go', vim.lsp.buf.document_symbol, 'n', 'Document symbols')
+
+  -- map('<C-s>', vim.lsp.buf.signature_help, 'i', 'Signature help')
+  -- del('<C-s>') -- remaped into 'Save file'
+  map('gs', vim.lsp.buf.signature_help, 'i', 'Signature help')
+
+  -- map('K', vim.lsp.buf.hover, 'n', 'Hover documentation')
+  -- del('K') -- remaped into 'Scroll viewport up'
+  -- map('<leader>K', vim.lsp.buf.hover, 'n', 'Hover documentation') -- done
+
+  -- map('[d', function() vim.diagnostic.jump({ count = -1 }) end, 'n', 'Prev diagnostic')
+  -- map(']d', function() vim.diagnostic.jump({ count = 1 }) end, 'n', 'Next diagnostic')
+  -- map('[D', function() vim.diagnostic.jump({ count = -math.huge }) end, 'n', 'First diagnostic')
+  -- map(']D', function() vim.diagnostic.jump({ count = math.huge }) end, 'n', 'Last diagnostic')
+  map('<leader>D', vim.diagnostic.setloclist, 'n', 'Diagnostics list')
+  map('<leader>d', vim.diagnostic.open_float, 'n', 'Diagnostics of the current line')
 
   map('<Down>', function()
     return vim.fn.pumvisible() == 1 and '<C-n>' or '<Nop>'
