@@ -1254,6 +1254,10 @@ do
       end,
     }, -- }}}
     -- util
+    { src = "folke/which-key.nvim", -- {{{
+      on = "UIEnter",
+    --- }}}
+    },
     { src = 'kdheepak/lazygit.nvim', -- {{{
       cmd = {
         'LazyGit',
