@@ -198,6 +198,8 @@ do
     vim.keymap.del(mode or 'n', keymap, opts or {})
   end
 
+  vim.cmd('cabbrev vm verbose map')
+
   -- arrow keys
   for _, mode in ipairs({ 'n', 'i', 'v' }) do
     for _, key in ipairs({ '<Up>', '<Down>', '<Left>', '<Right>' }) do
