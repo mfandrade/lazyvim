@@ -194,6 +194,10 @@ do
       vim.keymap.set(mode or 'n', keymap, target, options)
   end
 
+  local function del(keymap, mode, opts)
+    vim.keymap.del(mode or 'n', keymap, opts or {})
+  end
+
   -- arrow keys
   for _, mode in ipairs({ 'n', 'i', 'v' }) do
     for _, key in ipairs({ '<Up>', '<Down>', '<Left>', '<Right>' }) do
