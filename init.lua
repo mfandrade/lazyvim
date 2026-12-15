@@ -225,7 +225,7 @@ do
       end
     end
   end, 'n', 'Help!')
-  map('<Esc><Esc>', '<C-\\><C-n>', 't', 'Exit terminal mode')
+  map('<Esc><Esc>', '<C-\\><C-n><cmd>bdelete<CR>', 't', 'Exit terminal mode')
   map('kj', '<Esc>', 'i', 'Exit insert mode')
 
   map('<C-s>', '<cmd>update<CR>', 'n', 'Save file')
@@ -1010,7 +1010,7 @@ do
           ['V-Block'] = vim.g.have_nerd_font and '󰒅 V-B' or 'V-B',
           ['Replace'] = vim.g.have_nerd_font and '󱊁 REP' or 'REP',
           ['Command'] = vim.g.have_nerd_font and ' CMD' or 'CMD',
-          ['Terminal'] = vim.g.have_nerd_font and ' TER' or 'TER',
+          ['Terminal'] = vim.g.have_nerd_font and ' TER' or 'TER',
         }
 
         local function diagnostics()
