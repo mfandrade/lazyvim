@@ -94,7 +94,7 @@ do
   vim.o.autoindent = true
   vim.o.smartindent = true
   vim.o.textwidth = 120
-  vim.o.synmaxcol = 200
+  vim.o.synmaxcol = 300
   vim.o.colorcolumn = '0'
   vim.o.wrap = false
   vim.o.breakindent = true
