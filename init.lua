@@ -143,6 +143,8 @@ do
   vim.opt.complete:append('o') -- omni function
   vim.o.wildmenu = true
   vim.o.wildmode = 'longest:full,full'
+  vim.o.wildoptions = 'fuzzy,pum,tagfile'
+  vim.o.wildignorecase = false
   vim.o.wildcharm = 26 -- <C-z> to trigger wildmenu inside mappings
   vim.opt.iskeyword:append('-')
   vim.opt.path:append('**')
