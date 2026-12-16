@@ -1190,10 +1190,14 @@ do
     { src = 'nat-418/boole.nvim', -- {{{
       keys = {
         { '<C-a>', '<C-a>', 'n', 'Increment/cycle values forward' },
-        { '<C-x>-', '<C-x>', 'n', 'Decrement/cycle values backward' },
+        { '<C-x>', '<C-x>', 'n', 'Decrement/cycle values backward' },
       },
       setup = function()
         require('boole').setup({
+          mappings = {
+            increment = "<C-a>",
+            decrement = "<C-x>",
+          },
           allow_caps_additions = {
             { 'left', 'down', 'up', 'right' },
           },
