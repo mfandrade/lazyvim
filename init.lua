@@ -1317,12 +1317,13 @@ do
     }, -- }}}
     -- util
     { src = "folke/which-key.nvim", -- {{{
-      on = "UIEnter",
       setup = function()
         local wk = require("which-key")
-        wk.setup({})
-        vim.keymap.set('n', '<leader>?', wk.show({ global = false }))
-      end
+        wk.setup({ preset = 'helix' })
+        -- vim.keymap.set("n", "<leader>?", function()
+        --   wk.show({ global = false })
+        -- end, { desc = "Local keymaps (which-key)" })
+      end,
     }, --- }}}
     { src = 'kdheepak/lazygit.nvim', -- {{{
       cmd = {
