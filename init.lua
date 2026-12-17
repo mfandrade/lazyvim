@@ -53,7 +53,7 @@ do
   vim.g.netrw_keepdir = 0
   vim.g.netrw_clipboard = 0    -- prevent it from messing with the clipboard
   vim.g.netrw_fastbrowse = 2   -- fixes some weird behavior
-  vim.g.netrw_liststyle = 3    -- 3 = tree (buggy?), 4 = one directory one column
+  vim.g.netrw_liststyle = 4    -- 3 = tree (buggy?), 4 = one directory one column
   vim.g.netrw_winsize = 25     -- percentage width as 'sidebar'
   vim.g.netrw_hide = 1         -- hide dot files
   vim.g.netrw_list_hide = table.concat({
@@ -238,7 +238,6 @@ do
   for _, ch in ipairs({ '.', ',', ';', '\\', ':', ')', ']', '}' }) do
     map('<leader>' .. ch, 'A' .. ch .. '<Esc>', 'n', 'Append ' .. ch .. ' to end of line')
   end
-  map('AA', 'GA', 'n', 'Append to the end of buffer')
 
   -- don't save to clipboard
   local blackhole = {
@@ -698,6 +697,42 @@ do
     end,
   })
 
+  vim.api.nvim_create_autocmd('FileType', {
+    desc = 'More intuitive key bindings for netrw',
+    pattern = 'netrw',
+    group = vim.api.nvim_create_augroup('NetrwCustomMappings'),
+    callback = function(ev)
+      local map = function(keymap, target, desc)
+        vim.keymap.set('n', keymap, target, {
+          buffer = ev.buf,
+          remap = true,
+          silent = true,
+          desc = 'netrw: ' .. desc,
+        })
+      end
+      --
+      map('a', '%', 'Add a new file')
+      map('d', 'd', 'Add a new directory')
+      map('m', 'R', 'Move/rename')
+      map('dd', 'D', 'Delete')
+      --
+      map('l', '<CR>', 'Go into dir/Open file')
+      map('h', '-', 'Go back to parent dir')
+      --
+      map('J', 'v', 'Open file in a vertical split')
+      map('K', 'o', 'Open file in a horizontal split')
+      map('T', 'o', 'Open file in a new tabpage')
+    end
+  })
+
+
+  vim.api.nvim_create_autocmd('FileType', {
+    desc = 'Avoid enter in comments to create new commented lines',
+    pattern = '*',
+    callback = function()
+      vim.cmd [[ set formatoptions-=cro ]]
+    end
+  })
 end -- }}}
 -- 4-#PLUGINS ---------------------------------------------------------------------------------
 do
