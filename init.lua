@@ -468,28 +468,27 @@ do
     end
   end, 'n', 'Delete hidden buffers')
 
-  local function toggle_vim_opt(opt_name, values)
-    return function()
-      if not values or #values == 0 then
-        vim.opt[opt_name] = not vim.opt[opt_name]:get()
-        return
-      end
+	local function toggle_vim_opt(opt_name, values)
+		return function()
+			local cur = vim.opt[opt_name]:get()
 
-      local current = vim.opt[opt_name]:get()
-      local next_idx = 1
+			if values and #values > 0 then
+				local next_idx = 1
+				for i, val in ipairs(values) do
+					if val == cur then
+						next_idx = (i % #values) + 1
+						break
+					end
+				end
+				vim.opt[opt_name] = values[next_idx]
+			else
+				vim.opt[opt_name] = not cur
+			end
 
-      for i, v in ipairs(values) do
-        if vim.deep_equal(current, v) then
-          next_idx = (i % #values) + 1
-          break
-        end
-      end
-
-      vim.opt[opt_name] = values[next_idx]
-    end
-  end
-
-  -- toggle and plugin commands
+			vim.cmd('set ' .. opt_name .. '?')
+		end
+	end
+	-- toggle and plugin commands
   map('<leader>v', toggle_vim_opt('list'), 'n', 'Toggle invisible characters')
   map('<leader>l', function()
     local nu = vim.wo.number
@@ -1233,6 +1232,7 @@ do
         })
       end,
     }, -- }}}
+
     -- edit
     { src = 'chrisgrieser/nvim-spider', -- {{{
       keys = {
