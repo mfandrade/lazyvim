@@ -1023,8 +1023,9 @@ do
   end -- 1}}}
 
   vim_pack_add({
-    { require('core.treesitter') },
     { require('core.lspconfig') },
+    { require('core.treesitter') },
+    { require('core.treesitter-textobjects') },
     -- ------------------------------
     -- deps
     { src = 'nvim-lua/plenary.nvim' },
