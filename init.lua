@@ -209,7 +209,7 @@ do
   end
 
   -- basics
-  map('<Space>', '<Nop>', { 'n', 'x' }, 'Disable Space')
+  map('<Space>', '<Nop>', { 'n', 'x' })
   map('<Esc>', function()
     vim.cmd.nohlsearch()
     vim.api.nvim_echo({ { '', 'None' } }, false, {})
