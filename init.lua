@@ -941,7 +941,7 @@ do
         if trace then
           vim.notify('plugin: loading ' .. vim.inspect(spec.src) .. '\n' .. debug.traceback('', 2))
         end
-        local ok, err = pcall(vim.pack.add, { spec.src }, { confirm = !skip_dialog })
+        local ok, err = pcall(vim.pack.add, { spec.src }, { confirm = not skip_dialog })
         loading = false
 
         if not ok then
