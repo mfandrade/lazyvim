@@ -469,9 +469,24 @@ do
     end
   end, 'n', 'Delete hidden buffers')
 
-  local function toggle_vim_opt(opt_name)
+  local function toggle_vim_opt(opt_name, values)
     return function()
-      vim.opt[opt_name] = not vim.opt[opt_name]:get()
+      if not values or #values == 0 then
+        vim.opt[opt_name] = not vim.opt[opt_name]:get()
+        return
+      end
+
+      local current = vim.opt[opt_name]:get()
+      local next_idx = 1
+
+      for i, v in ipairs(values) do
+        if vim.deep_equal(current, v) then
+          next_idx = (i % #values) + 1
+          break
+        end
+      end
+
+      vim.opt[opt_name] = values[next_idx]
     end
   end
 
@@ -494,6 +509,7 @@ do
   end, 'n', 'Toggle line numbering')
   map('<leader>w', toggle_vim_opt('wrap'), 'n', 'Toggle line wrap')
   map('<leader>t', toggle_vim_opt('expandtab'), 'n', 'Toggle expandtab')
+  map('<leader>c', toggle_vim_opt('conceallevel', { 0, 3 }), 'n', 'Toggle conceallevel')
   map('<leader>T', '<cmd>TransparentToggle<CR>', 'n', 'Toggle transparent background')
   map('<leader>gg', '<cmd>LazyGit<CR>', 'n', 'Open LazyGit')
 
