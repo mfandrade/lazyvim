@@ -475,6 +475,7 @@ do
     end
   end
 
+  -- toggle and plugin commands
   map('<leader>v', toggle_vim_opt('list'), 'n', 'Toggle invisible characters')
   map('<leader>l', function()
     local nu = vim.wo.number
@@ -1211,7 +1212,7 @@ do
       setup = function()
         local colorizer = require('colorizer')
         colorizer.setup({
-          user_commands = false,
+          user_commands = true,
           options = {
             parsers = {
               css_fn = true,
@@ -1266,6 +1267,11 @@ do
     -- util
     { src = "folke/which-key.nvim", -- {{{
       on = "UIEnter",
+      setup = function()
+        local wk = require("which-key")
+        wk.setup({})
+        vim.keymap.set('n', '<leader>?', wk.show({ global = false }))
+      end
     }, --- }}}
     { src = 'kdheepak/lazygit.nvim', -- {{{
       cmd = {
