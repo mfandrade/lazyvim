@@ -543,7 +543,7 @@ do
 
   -- map('<C-s>', vim.lsp.buf.signature_help, 'i', 'Signature help')
   -- del('<C-s>') -- remaped into 'Save file'
-  map('gs', vim.lsp.buf.signature_help, 'i', 'Signature help')
+  map('<C-s>', vim.lsp.buf.signature_help, 'i', 'Signature help')
 
   -- map('K', vim.lsp.buf.hover, 'n', 'Hover documentation')
   -- del('K') -- remaped into 'Scroll viewport up'
