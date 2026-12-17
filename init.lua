@@ -387,9 +387,9 @@ do
   end, 'n', 'Grep word in files', { silent = false })
 
   local fileatts = {
-    n = { '%:t', 'filename' },
-    p = { '%:.', 'relative path' },
-    a = { '%:p', 'absolute path' },
+    n = { '%:t', 'file name' },
+    p = { '%:.', 'file path' },
+    P = { '%:p', 'absolute path' },
   }
   for key, spec in pairs(fileatts) do
     map('<leader>f' .. key, function()
@@ -1316,13 +1316,37 @@ do
       end,
     }, -- }}}
     -- util
-    { src = "folke/which-key.nvim", -- {{{
+    { src = 'folke/which-key.nvim', -- {{{
+      on = 'UIEnter',
       setup = function()
-        local wk = require("which-key")
-        wk.setup({ preset = 'helix' })
-        -- vim.keymap.set("n", "<leader>?", function()
-        --   wk.show({ global = false })
-        -- end, { desc = "Local keymaps (which-key)" })
+        local wk = require('which-key')
+        wk.setup({
+          preset = 'helix',
+          spec = {
+            {
+              mode = { 'n', 'v' },
+              { '<leader>f', group = 'file/find' },
+              { '<leader>b', group = 'buffer' },
+              { '<leader>h', group = 'hunks' },
+              { '<leader>g', group = 'git' },
+              { '<leader><Tab>', group = 'tabs' },
+              { 'g', group = 'goto/lsp' },
+              { 's', group = 'surround' },
+              { '[', group = 'prev' },
+              { ']', group = 'next' },
+
+              -- hide appends
+              { '<leader>.', hidden = true },
+              { '<leader>,', hidden = true },
+              { '<leader>;', hidden = true },
+              { '<leader>\\', hidden = true },
+              { '<leader>:', hidden = true },
+              { '<leader>)', hidden = true },
+              { '<leader>]', hidden = true },
+              { '<leader>}', hidden = true },
+            },
+          },
+        })
       end,
     }, --- }}}
     { src = 'kdheepak/lazygit.nvim', -- {{{
