@@ -50,6 +50,7 @@ do
   vim.g.netrw_banner = 0       -- annoying banner
   vim.g.netrw_browse_split = 4 -- open file in previous pane
   vim.g.netrw_chgwin = 1       -- when closing Netrw the cursor is always placed in the leftmost window
+  vim.g.netrw_altv = 1         -- on right side by default
   vim.g.netrw_keepdir = 0
   vim.g.netrw_clipboard = 0    -- prevent it from messing with the clipboard
   vim.g.netrw_fastbrowse = 2   -- fixes some weird behavior
@@ -372,7 +373,7 @@ do
         return
       end
     end
-    vim.cmd.Vexplore()
+    vim.cmd('Lexplore!')
   end, 'n', 'Toggle file explorer')
   map('<leader>fn', '<cmd>enew<CR>', 'n', 'New file')
   map('<leader>ff', ':find ', 'n', 'Find file', { silent = false })
@@ -713,14 +714,21 @@ do
       map('a', '%', 'Add a new file')
       map('d', 'd', 'Add a new directory')
       map('m', 'R', 'Move/rename')
-      map('dd', 'D', 'Delete')
+      map('D', 'D', 'Delete')
       --
       map('l', '<CR>', 'Go into dir/Open file')
       map('h', '-', 'Go back to parent dir')
       --
       map('J', 'v', 'Open file in a vertical split')
       map('K', 'o', 'Open file in a horizontal split')
-      map('T', 'o', 'Open file in a new tabpage')
+      map('T', 't', 'Open file in a new tabpage')
+      -- -- run after netrw register its own internal keymaps
+      -- vim.schedule(function()
+      --   if vim.api.nvim_buf_is_valid(ev.buf) then
+      --     pcall(vim.keymap.del, 'n', '<C-h>', { buffer = ev.buf })
+      --     pcall(vim.keymap.del, 'n', '<C-l>', { buffer = ev.buf })
+      --   end
+      -- end)
     end
   })
 
