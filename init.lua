@@ -509,7 +509,7 @@ do
   end, 'n', 'Toggle line numbering')
   map('<leader>w', toggle_vim_opt('wrap'), 'n', 'Toggle line wrap')
   map('<leader>t', toggle_vim_opt('expandtab'), 'n', 'Toggle expandtab')
-  map('<leader>c', toggle_vim_opt('conceallevel', { 0, 3 }), 'n', 'Toggle conceallevel')
+  map('<leader>c', toggle_vim_opt('conceallevel', { 0, 3, 1 }), 'n', 'Toggle conceallevel')
   map('<leader>T', '<cmd>TransparentToggle<CR>', 'n', 'Toggle transparent background')
   map('<leader>gg', '<cmd>LazyGit<CR>', 'n', 'Open LazyGit')
 
