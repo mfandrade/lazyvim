@@ -231,7 +231,6 @@ do
 
   map('<C-s>', '<cmd>update<CR>', 'n', 'Save file')
   map('<C-S-s>', '<cmd>noautocmd update<CR>', 'n', 'Save file (no autocmd)')
-  map('<leader>a', '<cmd>wall<CR>', 'n', 'Save all files')
   map('<leader>q', '<cmd>quit<CR>', 'n', 'Quit window')
   map('<leader>Q', '<cmd>qall<CR>', 'n', 'Quit all windows')
 
@@ -1344,7 +1343,8 @@ do
               { '[', group = 'prev' },
               { ']', group = 'next' },
 
-              -- hide appends
+              -- don't pollut my shortcuts
+              { '<leader>0', hidden = true },
               { '<leader>.', hidden = true },
               { '<leader>,', hidden = true },
               { '<leader>;', hidden = true },
