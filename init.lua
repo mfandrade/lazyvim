@@ -740,9 +740,9 @@ do
     end
   })
 end -- }}}
--- 4-#PLUGINS ---------------------------------------------------------------------------------
+-- 4-#PLUGINS --------------------------------------------------------------------------------- {{{
 do
-  local vim_pack_add = nil -- {{{1
+  local vim_pack_add = nil -- {{{
   do
     local trace = false
     local builds = {}
@@ -1019,20 +1019,17 @@ do
       end
     end
 
-  end -- 1}}}
+  end -- }}}
 
   vim_pack_add({
     { require('core.lspconfig') },
     { require('core.treesitter') },
     { require('core.treesitter-textobjects') },
-    -- ------------------------------
     -- deps
     { src = 'nvim-lua/plenary.nvim' },
     -- ui
     { src = 'folke/tokyonight.nvim', -- default colorscheme
-      setup = function()
-        vim.cmd.colorscheme 'tokyonight-storm'
-      end
+      setup = function() vim.cmd.colorscheme 'tokyonight-storm' end
     },
     { src = 'xiyaowong/transparent.nvim', -- {{{
       cmd = { 'TransparentToggle' },
@@ -1240,7 +1237,6 @@ do
         })
       end,
     }, -- }}}
-
     -- edit
     { src = 'chrisgrieser/nvim-spider', -- {{{
       keys = {
@@ -1324,6 +1320,15 @@ do
       end,
     }, -- }}}
     -- util
+    { src = 'kdheepak/lazygit.nvim', -- {{{
+      cmd = {
+        'LazyGit',
+        'LazyGitConfig',
+        'LazyGitCurrentFile',
+        'LazyGitFilter',
+        'LazyGitFilterCurrentFile',
+      },
+    }, -- }}}
     { src = 'folke/which-key.nvim', -- {{{
       on = 'UIEnter',
       setup = function()
@@ -1358,15 +1363,7 @@ do
         })
       end,
     }, --- }}}
-    { src = 'kdheepak/lazygit.nvim', -- {{{
-      cmd = {
-        'LazyGit',
-        'LazyGitConfig',
-        'LazyGitCurrentFile',
-        'LazyGitFilter',
-        'LazyGitFilterCurrentFile',
-      },
-    }, -- }}}
 
   })   -- vim_pack_add()
 end
+--- }}}
