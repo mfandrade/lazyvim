@@ -677,11 +677,11 @@ do
   vim.api.nvim_create_autocmd('BufWritePre', {
     desc = 'Create missing parent directories on save',
     group = augroup('EnsureParentDir'),
-    callback = function(event)
-      if event.match:match('^%w%w+:[\\/][\\/]') then
+    callback = function(ev)
+      if ev.match:match('^%w%w+:[\\/][\\/]') then
         return
       end
-      local file = vim.uv.fs_realpath(event.match) or event.match
+      local file = vim.uv.fs_realpath(ev.match) or ev.match
       vim.fn.mkdir(vim.fn.fnamemodify(file, ':p:h'), 'p')
     end,
   })
