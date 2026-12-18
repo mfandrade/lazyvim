@@ -70,7 +70,7 @@ do
   vim.o.splitbelow = true
   vim.o.splitright = true
   vim.o.winborder = 'rounded'
-  vim.o.scrolloff = 5
+  vim.o.scrolloff = 999
   vim.o.sidescrolloff = 10
   vim.opt.diffopt:append('linematch:60')
 
@@ -313,10 +313,10 @@ do
       error(err)
     end
   end
-  map('H', function() move_no_scrolloff('H') end, 'n', 'Highest line of viewport')
-  map('L', function() move_no_scrolloff('L') end, 'n', 'Lowest line of viewport')
-  map("'", '<Nop>', 'n', 'Disable single quote (tmux prefix)')
-  map('M', "'", 'n', 'Jump to line mark')
+  -- map('H', function() move_no_scrolloff('H') end, 'n', 'Highest line of viewport')
+  -- map('L', function() move_no_scrolloff('L') end, 'n', 'Lowest line of viewport')
+  -- map("'", '<Nop>', 'n', 'Disable single quote (tmux prefix)')
+  -- map('M', "'", 'n', 'Jump to line mark')
 
   -- line movements
   map('<A-j>', '<cmd>move .+1<CR>==', 'n', 'Move line down')
