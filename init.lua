@@ -304,15 +304,17 @@ do
   map('J', '<C-e>', 'n', 'Scroll viewport down one line')
   map('K', '<C-y>', 'n', 'Scroll viewport up one line')
 
-  local function move_no_scrolloff(key)
-    local saved = vim.o.scrolloff
-    vim.o.scrolloff = 0
-    local ok, err = pcall(vim.cmd, 'normal! ' .. key)
-    vim.o.scrolloff = saved
-    if not ok then
-      error(err)
-    end
-  end
+  map("'", '`', { 'n', 'x', 'o' }, 'Jump to mark (exact position)')
+  map('`', "'", { 'n', 'x', 'o' }, 'Jump to mark')
+  -- local function move_no_scrolloff(key)
+  --   local saved = vim.o.scrolloff
+  --   vim.o.scrolloff = 0
+  --   local ok, err = pcall(vim.cmd, 'normal! ' .. key)
+  --   vim.o.scrolloff = saved
+  --   if not ok then
+  --     error(err)
+  --   end
+  -- end
   -- map('H', function() move_no_scrolloff('H') end, 'n', 'Highest line of viewport')
   -- map('L', function() move_no_scrolloff('L') end, 'n', 'Lowest line of viewport')
   -- map("'", '<Nop>', 'n', 'Disable single quote (tmux prefix)')
