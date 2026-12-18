@@ -300,7 +300,7 @@ do
   map('j', "v:count == 0 ? 'gj' : 'j'", { 'n', 'x' }, 'Down', { expr = true })
   map('k', "v:count == 0 ? 'gk' : 'k'", { 'n', 'x' }, 'Up', { expr = true })
   map('<leader>j', 'mzJ`z', 'n', 'Join lines')
-  map('<leader>k', vim.lsp.buf.hover, 'n', 'Hover documentation')
+  map('<leader>k', function() vim.lsp.buf.hover() end, 'n', 'Hover documentation')
   map('J', '<C-e>', 'n', 'Scroll viewport down one line')
   map('K', '<C-y>', 'n', 'Scroll viewport up one line')
 
@@ -515,36 +515,36 @@ do
 
   -- lsp and diagnostics
   -- map('gra', vim.lsp.buf.code_action, { 'n', 'x' }, 'Code action')
-  del('gra')
-  map('ga', vim.lsp.buf.code_action, { 'n', 'x' }, 'Code action')
-
   -- map('gri', vim.lsp.buf.implementation, 'n', 'Goto implementation')
-  del('gri')
-  map('gi', vim.lsp.buf.implementation, 'n', 'Goto implementation')
-
   -- map('grn', vim.lsp.buf.rename, 'n', 'Rename symbol')
-  del('grn')
-  map('gr', vim.lsp.buf.rename, 'n', 'Rename symbol')
-
   -- map('grr', vim.lsp.buf.references, 'n', 'References')
-  del('grr')
-  map('gR', vim.lsp.buf.references, 'n', 'References')
-
   -- map('grt', vim.lsp.buf.type_definition, 'n', 'Goto type definition')
-  del('grt')
-  map('gt', vim.lsp.buf.type_definition, 'n', 'Goto type definition')
-
   -- map('grx', vim.lsp.codelens.run, 'n', 'Run codelens')
-  del('grx')
-  map('gC', vim.lsp.codelens.run, 'n', 'Run codelens')
-
   -- map('gO', vim.lsp.buf.document_symbol, 'n', 'Document symbols')
+  del('gra')
+  map('ga', function() vim.lsp.buf.code_action() end, { 'n', 'x' }, 'Code action')
+
+  del('gri')
+  map('gi', function() vim.lsp.buf.implementation() end, 'n', 'Goto implementation')
+
+  del('grn')
+  map('gr', function() vim.lsp.buf.rename() end, 'n', 'Rename symbol')
+
+  del('grr')
+  map('gR', function() vim.lsp.buf.references() end, 'n', 'References')
+
+  del('grt')
+  map('gt', function() vim.lsp.buf.type_definition() end, 'n', 'Goto type definition')
+
+  del('grx')
+  map('gC', function() vim.lsp.codelens.run() end, 'n', 'Run codelens')
+
   del('gO')
-  map('go', vim.lsp.buf.document_symbol, 'n', 'Document symbols')
+  map('go', function() vim.lsp.buf.document_symbol() end, 'n', 'Document symbols')
 
   -- map('<C-s>', vim.lsp.buf.signature_help, 'i', 'Signature help')
   -- del('<C-s>') -- remaped into 'Save file'
-  map('<M-s>', vim.lsp.buf.signature_help, 'i', 'Signature help')
+  map('<M-s>', function() vim.lsp.buf.signature_help() end, 'i', 'Signature help')
 
   -- map('K', vim.lsp.buf.hover, 'n', 'Hover documentation')
   -- del('K') -- remaped into 'Scroll viewport up'
