@@ -8,12 +8,18 @@ do
   vim.g.loaded_perl_provider = 0 -- disable providers
   vim.g.loaded_ruby_provider = 0
   vim.g.loaded_python3_provider = 0
-  vim.g.loaded_man = 1 -- disable some built-ins
   vim.g.loaded_gzip = 1
-  vim.g.loaded_tarPlugin = 1
-  vim.g.loaded_zipPlugin = 1
-  vim.g.loaded_tutor_mode_plugin = 1
+  vim.g.loaded_man = 1 -- disable some built-ins
+  vim.g.loaded_matchit = 1
+  vim.g.loaded_matchparen = 1
+  vim.g.loaded_netrwPlugin = 1
+  vim.g.loaded_netrwPlugin = 1
   vim.g.loaded_remote_plugins = 1
+  vim.g.loaded_shada_plugin = 1
+  vim.g.loaded_spellfile_plugin = 1
+  vim.g.loaded_tarPlugin = 1
+  vim.g.loaded_tutor_mode_plugin = 1
+  vim.g.loaded_zipPlugin = 1
 
 end -- }}}
 -- 1-#OPTIONS --------------------------------------------------------------------------------- {{{
@@ -47,24 +53,24 @@ do
 
   -- }}}
   -- Explorer {{{
-  vim.g.netrw_banner = 0       -- annoying banner
-  vim.g.netrw_browse_split = 4 -- open file in previous pane
-  vim.g.netrw_chgwin = 1       -- when closing Netrw the cursor is always placed in the leftmost window
-  vim.g.netrw_altv = 1         -- on right side by default
-  vim.g.netrw_keepdir = 0
-  vim.g.netrw_clipboard = 0    -- prevent it from messing with the clipboard
-  vim.g.netrw_fastbrowse = 2   -- fixes some weird behavior
-  vim.g.netrw_liststyle = 4    -- 3 = tree (buggy?), 4 = one directory one column
-  vim.g.netrw_winsize = 25     -- percentage width as 'sidebar'
-  vim.g.netrw_hide = 1         -- hide dot files
-  vim.g.netrw_list_hide = table.concat({
-    [[^\.\=/\?$]],
-    [[\(^\|\s\s\)\zs\.\w\+]], -- dotfiles like .git, .env, .DS_Store
-    [[\<node_modules\>/\?]],
-    [[\<__pycache__\>/\?]],
-    [[\<dist\>/\?]],
-  }, ',')
-
+  -- vim.g.netrw_banner = 0       -- annoying banner
+  -- vim.g.netrw_browse_split = 4 -- open file in previous pane
+  -- vim.g.netrw_chgwin = 1       -- when closing Netrw the cursor is always placed in the leftmost window
+  -- vim.g.netrw_altv = 1         -- on right side by default
+  -- vim.g.netrw_keepdir = 0
+  -- vim.g.netrw_clipboard = 0    -- prevent it from messing with the clipboard
+  -- vim.g.netrw_fastbrowse = 2   -- fixes some weird behavior
+  -- vim.g.netrw_liststyle = 4    -- 3 = tree (buggy?), 4 = one directory one column
+  -- vim.g.netrw_winsize = 25     -- percentage width as 'sidebar'
+  -- vim.g.netrw_hide = 1         -- hide dot files
+  -- vim.g.netrw_list_hide = table.concat({
+  --   [[^\.\=/\?$]],
+  --   [[\(^\|\s\s\)\zs\.\w\+]], -- dotfiles like .git, .env, .DS_Store
+  --   [[\<node_modules\>/\?]],
+  --   [[\<__pycache__\>/\?]],
+  --   [[\<dist\>/\?]],
+  -- }, ',')
+  --
   -- }}}
   -- Panes {{{
   vim.o.splitbelow = true
@@ -366,16 +372,16 @@ do
   map('<leader>|', '<cmd>vsplit<CR>', 'n', 'Split pane right')
 
   -- files (candidatos a integração com mini.files / mini.pick / mini.extra no futuro)
-  map('<leader>e', function()
-    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-      local buf = vim.api.nvim_win_get_buf(win)
-      if vim.bo[buf].filetype == 'netrw' then
-        pcall(vim.api.nvim_win_close, win, false)
-        return
-      end
-    end
-    vim.cmd('Lexplore!')
-  end, 'n', 'Toggle file explorer')
+  -- map('<leader>e', function()
+  --   for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+  --     local buf = vim.api.nvim_win_get_buf(win)
+  --     if vim.bo[buf].filetype == 'netrw' then
+  --       pcall(vim.api.nvim_win_close, win, false)
+  --       return
+  --     end
+  --   end
+  --   vim.cmd('Lexplore!')
+  -- end, 'n', 'Toggle file explorer')
   map('<leader>fn', '<cmd>enew<CR>', 'n', 'New file')
   map('<leader>ff', ':find ', 'n', 'Find file', { silent = false })
   map('<leader>f/', ':grep ', 'n', 'Grep in files', { silent = false })
@@ -698,41 +704,41 @@ do
     end,
   })
 
-  vim.api.nvim_create_autocmd('FileType', {
-    desc = 'More intuitive key bindings for netrw',
-    pattern = 'netrw',
-    group = vim.api.nvim_create_augroup('NetrwCustomMappings'),
-    callback = function(ev)
-      local map = function(keymap, target, desc)
-        vim.keymap.set('n', keymap, target, {
-          buffer = ev.buf,
-          remap = true,
-          silent = true,
-          desc = 'netrw: ' .. desc,
-        })
-      end
-      --
-      map('a', '%', 'Add a new file')
-      map('d', 'd', 'Add a new directory')
-      map('m', 'R', 'Move/rename')
-      map('D', 'D', 'Delete')
-      --
-      map('l', '<CR>', 'Go into dir/Open file')
-      map('h', '-', 'Go back to parent dir')
-      --
-      map('J', 'v', 'Open file in a vertical split')
-      map('K', 'o', 'Open file in a horizontal split')
-      map('T', 't', 'Open file in a new tabpage')
-      -- -- run after netrw register its own internal keymaps
-      -- vim.schedule(function()
-      --   if vim.api.nvim_buf_is_valid(ev.buf) then
-      --     pcall(vim.keymap.del, 'n', '<C-h>', { buffer = ev.buf })
-      --     pcall(vim.keymap.del, 'n', '<C-l>', { buffer = ev.buf })
-      --   end
-      -- end)
-    end
-  })
-
+  -- vim.api.nvim_create_autocmd('FileType', {
+  --   desc = 'More intuitive key bindings for netrw',
+  --   pattern = 'netrw',
+  --   group = vim.api.nvim_create_augroup('NetrwCustomMappings'),
+  --   callback = function(ev)
+  --     local map = function(keymap, target, desc)
+  --       vim.keymap.set('n', keymap, target, {
+  --         buffer = ev.buf,
+  --         remap = true,
+  --         silent = true,
+  --         desc = 'netrw: ' .. desc,
+  --       })
+  --     end
+  --     --
+  --     map('a', '%', 'Add a new file')
+  --     map('d', 'd', 'Add a new directory')
+  --     map('m', 'R', 'Move/rename')
+  --     map('D', 'D', 'Delete')
+  --     --
+  --     map('l', '<CR>', 'Go into dir/Open file')
+  --     map('h', '-', 'Go back to parent dir')
+  --     --
+  --     map('J', 'v', 'Open file in a vertical split')
+  --     map('K', 'o', 'Open file in a horizontal split')
+  --     map('T', 't', 'Open file in a new tabpage')
+  --     -- -- run after netrw register its own internal keymaps
+  --     -- vim.schedule(function()
+  --     --   if vim.api.nvim_buf_is_valid(ev.buf) then
+  --     --     pcall(vim.keymap.del, 'n', '<C-h>', { buffer = ev.buf })
+  --     --     pcall(vim.keymap.del, 'n', '<C-l>', { buffer = ev.buf })
+  --     --   end
+  --     -- end)
+  --   end
+  -- })
+  --
 
   vim.api.nvim_create_autocmd('FileType', {
     desc = 'Avoid enter in comments to create new commented lines',
@@ -1049,13 +1055,6 @@ do
         mini_icons.mock_nvim_web_devicons()
       end,
     },                            -- }}}
-    { src = 'prichrd/netrw.nvim', -- {{{
-      on = 'FileType',
-      pattern = 'netrw',
-      setup = function()
-        require('netrw').setup({})
-      end
-    },                                   -- }}}
     { src = 'nvim-mini/mini.statusline', -- {{{
       on = 'UIEnter',
       setup = function()
@@ -1322,6 +1321,47 @@ do
       end,
     }, -- }}}
     -- util
+    { src = 'nvim-mini/mini.files', -- {{{
+      keys = {
+        {
+          '<leader>e',
+          function()
+            local mf = require('mini.files')
+            if not mf.close() then
+              local buf_name = vim.api.nvim_buf_get_name(0)
+              local path = vim.uv.fs_stat(buf_name) and buf_name or vim.uv.cwd()
+              mf.open(path, true)
+            end
+          end,
+          'n',
+          'Toggle file explorer',
+        },
+      },
+      setup = function()
+        local ignored = { 'node_modules', '__pycache__', 'dist' }
+        local filter_hide = function(fs_entry)
+          if vim.startswith(fs_entry.name, '.') then
+            return false
+          end
+          return not vim.list_contains(ignored, fs_entry)
+        end
+        require('mini.files').setup({
+          content = { filter = filter_hide },
+          mappings = {
+            close = '<Esc>',
+            go_in = 'L', -- keep it open
+            go_in_plus = 'l',
+            go_out = 'H',
+            go_out_plus = 'h',
+          },
+          options = {
+            permanent_delete = false, -- internal dust bin
+            use_as_default_explorer = true,
+          },
+        })
+
+      end,
+    }, -- }}}
     { src = 'kdheepak/lazygit.nvim', -- {{{
       cmd = {
         'LazyGit',
@@ -1369,3 +1409,4 @@ do
   })   -- vim_pack_add()
 end
 --- }}}
+
