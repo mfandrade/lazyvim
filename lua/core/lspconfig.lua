@@ -1,6 +1,6 @@
 return {
   src = "neovim/nvim-lspconfig",
-  on = { "FileType" },
+  on = { "BufReadPre", "BufNewFile" },
   setup = function()
     vim.lsp.config("lua_ls", {
       root_markers = { ".git", ".luarc.json", ".luarc.jsonc", ".stylua.toml", "stylua.toml" },

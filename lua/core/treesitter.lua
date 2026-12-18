@@ -31,7 +31,7 @@ local parsers = {
 
 return {
   src = "nvim-treesitter/nvim-treesitter",
-  on = { "FileType" },
+  on = { "BufReadPre", "BufNewFile" },
   setup = function()
     local ts = require("nvim-treesitter")
 
