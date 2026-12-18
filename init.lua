@@ -1071,7 +1071,28 @@ do
           ['Terminal'] = vim.g.have_nerd_font and ' TER' or 'TER',
         }
 
-        local function diagnostics()
+        local function _format_size(bytes)
+          if bytes < 0 then return nil end
+          if bytes < 1024 then return bytes .. 'B' end
+          if bytes < 1048576 then return string.format('%.1fKB', bytes / 1024) end
+          return string.format('%.1fMB', bytes / 1048576)
+        end
+
+        local function _join_non_empty(parts, sep)
+          local non_empty = vim.tbl_filter(function(v) return v and v ~= '' end, parts)
+          return table.concat(non_empty, sep)
+        end
+
+        local function sl_vimmode()
+          local label, hl = sl.section_mode({})
+          return modes[label] or label:sub(1, 3):upper(), hl
+        end
+
+        local function sl_gitbranch()
+          return sl.section_git({ icon = vim.g.have_nerd_font and '' or '' })
+        end
+
+        local function sl_diagnostics()
           local counts = vim.diagnostic.count(0)
           local err = counts[vim.diagnostic.severity.ERROR] or 0
           local warn = counts[vim.diagnostic.severity.WARN] or 0
@@ -1081,69 +1102,89 @@ do
           return table.concat(out, ' ')
         end
 
-        local function format_size(bytes)
-          if bytes < 0 then return nil end
-          if bytes < 1024 then return bytes .. 'B' end
-          if bytes < 1048576 then return string.format('%.1fKB', bytes / 1024) end
-          return string.format('%.1fMB', bytes / 1048576)
-        end
-
-        local function file_section()
+        local function sl_filename()
           local fname = sl.section_filename({})
           local ok, icons = pcall(require, 'mini.icons')
           local icon = ''
           if ok then
             local ft, name = vim.bo.filetype, vim.fn.expand('%:t')
             icon = (ft ~= '' and icons.get('filetype', ft))
-                or (name ~= '' and icons.get('file', name))
-                or ''
+            or (name ~= '' and icons.get('file', name))
+            or ''
           end
-          local target = icon ~= '' and (icon .. ' ' .. fname) or fname
-          local diag = diagnostics()
-          if diag ~= '' then
-            return diag .. ' | ' .. target
-          end
-          return target
+          return icon ~= '' and (icon .. ' ' .. fname) or fname
         end
 
-        local function filestat()
-          local icons_ff = { unix = '', dos = '', mac = '', }
-          local enc = vim.bo.fileencoding ~= '' and vim.bo.fileencoding or vim.o.encoding
-          local fmt = vim.bo.fileformat ~= '' and vim.bo.fileformat or nil
-          fmt = (vim.g.have_nerd_font and icons_ff[fmt] or fmt)
-          local size = format_size(vim.fn.getfsize(vim.api.nvim_buf_get_name(0)))
-          local meta = table.concat(vim.tbl_filter(function(v) return v and v ~= '' end, { enc, size, fmt }), ' ')
-
-          local cursor = string.format('%d:%d', vim.fn.line('.'), vim.fn.virtcol('.'))
-          local info = meta ~= '' and (meta .. ' | ' .. cursor) or cursor
-
-          return info
-        end
-
-        local function percentage()
+        local function sl_percent()
           local l, total = vim.fn.line('.'), vim.fn.line('$')
           local pct = total > 0 and math.floor((l / total) * 100 + 0.5) or 0
           return string.format('%d%%%%/%d', pct, total)
         end
 
+        local function sl_linecol()
+          return string.format('%d:%d', vim.fn.line('.'), vim.fn.virtcol('.'))
+        end
+
+        local function sl_bufinfo()
+          local listed = vim.fn.getbufinfo({ buflisted = 1 })
+          local total = #listed
+          if total == 0 then return '' end
+
+          local current = vim.api.nvim_get_current_buf()
+          local idx = 0
+          for i, info in ipairs(listed) do
+            if info.bufnr == current then
+              idx = i
+              break
+            end
+          end
+
+          return string.format('%d,%d', idx, total)
+        end
+
+        local function sl_filestat()
+          local icons_ff = { unix = '', dos = '', mac = '' }
+          local enc = vim.bo.fileencoding ~= '' and vim.bo.fileencoding or vim.o.encoding
+          local fmt = vim.bo.fileformat ~= '' and vim.bo.fileformat or nil
+          fmt = (vim.g.have_nerd_font and icons_ff[fmt] or fmt)
+          local size = _format_size(vim.fn.getfsize(vim.api.nvim_buf_get_name(0)))
+          return _join_non_empty({ enc, size, fmt }, ' ')
+        end
+
+        local function ministatusline_left()
+          local mode, hl = sl_vimmode()
+          local diagnostics_filename = _join_non_empty({ sl_diagnostics(), sl_filename() }, ' | ')
+
+          return {
+            { hl = hl, strings = { mode } },
+            { hl = 'MiniStatuslineDevinfo', strings = { sl_gitbranch() } },
+            '%<',
+            { hl = 'MiniStatuslineFilename', strings = { diagnostics_filename } },
+          }, hl
+        end
+
+        local function ministatusline_right(hl)
+          hl = hl or select(2, sl_vimmode())
+          local file_group = _join_non_empty({ sl_filestat(), sl_bufinfo() }, ' | ')
+
+          return {
+            '%=',
+            { hl = 'MiniStatuslineFilename', strings = { file_group } },
+            { hl = 'MiniStatuslineDevinfo',  strings = { sl_linecol() } },
+            { hl = hl,                       strings = { sl_percent() } },
+          }
+        end
+
         sl.setup({
           content = {
             active = function()
-              local label, hl = sl.section_mode({})
-              return sl.combine_groups({
-                { hl = hl, strings = { modes[label] or label:sub(1, 3):upper() } },
-                { hl = 'MiniStatuslineDevinfo', strings = { sl.section_git({ icon = vim.g.have_nerd_font and '' or '' }) } },
-                '%<',
-                { hl = 'MiniStatuslineFilename', strings = { file_section() } },
-                '%=',
-                { hl = 'MiniStatuslineFileinfo', strings = { filestat() } },
-                { hl = hl,                       strings = { percentage() } },
-              })
+              local left, hl = ministatusline_left()
+              return sl.combine_groups(vim.list_extend(left, ministatusline_right(hl)))
             end,
           },
         })
       end,
-    },                                 -- }}}
+    }, -- }}}
     { src = 'lewis6991/gitsigns.nvim', -- {{{
       on = 'BufReadPost',
       setup = function()
