@@ -585,7 +585,7 @@ do
       if vim.bo[ev.buf].buftype == 'help' then
         vim.cmd.wincmd('T')
         local win = vim.api.nvim_get_current_win()
-        vim.wo[win].scrolloff = 1
+        vim.wo[win].scrolloff = 0
         vim.cmd('normal! zt')
         local opts = { buffer = ev.buf, silent = true, nowait = true }
         vim.keymap.set('n', '<Tab>', [[/\v\|[^|]+\|<CR>:nohlsearch<CR>]], opts)
