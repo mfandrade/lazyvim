@@ -285,14 +285,11 @@ do
   -- conveniences
   map('<leader>0', '^', 'n', 'First non-blank char')
   map('gg', 'gg^', 'n', 'First line')
-  map('+', function()
-    return (vim.v.count > 0 and vim.v.count or '') .. '<C-a>'
   map('g=', '=', { 'n', 'x' }, 'Reindent')
   map('g==', '==', 'n', 'Reindent line')
   map('+', function() return (vim.v.count > 0 and vim.v.count or '') .. '<C-a>'
   end, 'n', 'Increment', { expr = true, remap = true })
-  map('-', function()
-    return (vim.v.count > 0 and vim.v.count or '') .. '<C-x>'
+  map('-', function() return (vim.v.count > 0 and vim.v.count or '') .. '<C-x>'
   end, 'n', 'Decrement', { expr = true, remap = true })
   map('<', '<gv', 'x', 'Indent left')
   map('>', '>gv', 'x', 'Indent right')
@@ -307,8 +304,8 @@ do
   map('J', '<C-e>', 'n', 'Scroll viewport down one line')
   map('K', '<C-y>', 'n', 'Scroll viewport up one line')
 
-  map("'", '`', { 'n', 'x', 'o' }, 'Jump to mark (exact position)')
   map('`', "'", { 'n', 'x', 'o' }, 'Jump to mark')
+  map("'", '`', { 'n', 'x', 'o' }, 'Jump to mark (exact position)')
   -- local function move_no_scrolloff(key)
   --   local saved = vim.o.scrolloff
   --   vim.o.scrolloff = 0
