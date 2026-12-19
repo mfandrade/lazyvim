@@ -19,7 +19,6 @@ do
   vim.g.loaded_tarPlugin = 1
   vim.g.loaded_tutor_mode_plugin = 1
   vim.g.loaded_zipPlugin = 1
-
 end -- }}}
 -- 1-#OPTIONS --------------------------------------------------------------------------------- {{{
 do
@@ -163,18 +162,18 @@ do
   -- }}}
   -- Diagnostic -- {{{
   local signs = vim.g.have_nerd_font
-  and {
-    [vim.diagnostic.severity.ERROR] = ' ',
-    [vim.diagnostic.severity.WARN] = ' ',
-    [vim.diagnostic.severity.INFO] = '󰙎 ',
-    [vim.diagnostic.severity.HINT] = ' ',
-  }
-  or {
-    [vim.diagnostic.severity.ERROR] = 'E',
-    [vim.diagnostic.severity.WARN] = 'W',
-    [vim.diagnostic.severity.INFO] = 'I',
-    [vim.diagnostic.severity.HINT] = 'H',
-  }
+      and {
+        [vim.diagnostic.severity.ERROR] = ' ',
+        [vim.diagnostic.severity.WARN] = ' ',
+        [vim.diagnostic.severity.INFO] = '󰙎 ',
+        [vim.diagnostic.severity.HINT] = ' ',
+      }
+      or {
+        [vim.diagnostic.severity.ERROR] = 'E',
+        [vim.diagnostic.severity.WARN] = 'W',
+        [vim.diagnostic.severity.INFO] = 'I',
+        [vim.diagnostic.severity.HINT] = 'H',
+      }
 
   vim.diagnostic.config({
     signs = { text = signs, },
@@ -182,7 +181,6 @@ do
     virtual_text = true,
   })
   -- }}}
-
 end -- }}}
 -- 2-#KEYMAPS --------------------------------------------------------------------------------- {{{
 do
@@ -426,8 +424,8 @@ do
   map('<leader>fb', ':buffer ', 'n', 'Find buffer', { silent = false })
   local function listed_bufs()
     return vim.iter(vim.fn.getbufinfo({ buflisted = 1 }))
-      :map(function(i) return i.bufnr end)
-      :totable()
+        :map(function(i) return i.bufnr end)
+        :totable()
   end
   local function current_buf_index(bufs)
     local idx = vim.fn.index(bufs, vim.api.nvim_get_current_buf())
@@ -481,6 +479,7 @@ do
     end
   end, 'n', 'Delete hidden buffers')
 
+  -- toggle and plugin commands
   local function toggle_vim_opt(opt_name, values)
     return function()
       local cur = vim.opt[opt_name]:get()
@@ -580,7 +579,6 @@ do
     end
     return '<Nop>'
   end, 'i', 'Accept selected completion item', { expr = true })
-
 end -- }}}
 -- 3-#AUTOCOMMANDS ---------------------------------------------------------------------------- {{{
 do
@@ -858,9 +856,9 @@ do
 
     vim.api.nvim_create_user_command('PackPrune', function()
       local non_active = vim.iter(vim.pack.get())
-        :filter(function(x) return not x.active end)
-        :map(function(x) return x.spec.name end)
-        :totable()
+          :filter(function(x) return not x.active end)
+          :map(function(x) return x.spec.name end)
+          :totable()
 
       if #non_active == 0 then
         vim.notify('No non-active plugins found', vim.log.levels.INFO)
@@ -1032,7 +1030,6 @@ do
         register_one(spec)
       end
     end
-
   end -- }}}
 
   vim_pack_add({
@@ -1060,7 +1057,7 @@ do
         mini_icons.setup({})
         mini_icons.mock_nvim_web_devicons()
       end,
-    },                            -- }}}
+    },                                   -- }}}
     { src = 'nvim-mini/mini.statusline', -- {{{
       on = 'UIEnter',
       setup = function()
@@ -1115,8 +1112,8 @@ do
           if ok then
             local ft, name = vim.bo.filetype, vim.fn.expand('%:t')
             icon = (ft ~= '' and icons.get('filetype', ft))
-              or (name ~= '' and icons.get('file', name))
-              or ''
+                or (name ~= '' and icons.get('file', name))
+                or ''
           end
           return icon ~= '' and (icon .. ' ' .. fname) or fname
         end
@@ -1162,7 +1159,7 @@ do
           local diagnostics_filename = _join_non_empty({ sl_diagnostics(), sl_filename() }, ' | ')
 
           return {
-            { hl = hl, strings = { mode } },
+            { hl = hl,                      strings = { mode } },
             { hl = 'MiniStatuslineDevinfo', strings = { sl_gitbranch() } },
             '%<',
             { hl = 'MiniStatuslineFilename', strings = { diagnostics_filename } },
@@ -1190,7 +1187,7 @@ do
           },
         })
       end,
-    }, -- }}}
+    },                                 -- }}}
     { src = 'lewis6991/gitsigns.nvim', -- {{{
       on = 'BufReadPost',
       setup = function()
@@ -1226,8 +1223,7 @@ do
       end,
     },                                                           -- }}}
     -- edit
-    {
-      src = 'stevearc/conform.nvim',                             -- {{{
+    { src = 'stevearc/conform.nvim', -- {{{
       on = { 'BufReadPost', 'BufNewFile' },
       keys = {
         { '<leader>cf', '<leader>cf', { 'n', 'x' }, 'Format current scope / selection' },
@@ -1367,8 +1363,7 @@ do
           vim.notify('Global format on save: ' .. (vim.g.disable_autoformat and 'OFF' or 'ON'))
         end, { desc = 'Toggle global format on save' })
       end,
-    }, -- }}}
-    -- edit
+    },                                  -- }}}
     { src = 'chrisgrieser/nvim-spider', -- {{{
       keys = {
         { 'w', function() require('spider').motion('w') end, { 'n', 'o', 'x' } },
@@ -1463,46 +1458,6 @@ do
       end,
     }, -- }}}
     -- util
-    { src = 'nvim-mini/mini.files', -- {{{
-      keys = {
-        {
-          '<leader>e',
-          function()
-            local mf = require('mini.files')
-            if not mf.close() then
-              local buf_name = vim.api.nvim_buf_get_name(0)
-              local path = vim.uv.fs_stat(buf_name) and buf_name or vim.uv.cwd()
-              mf.open(path, true)
-            end
-          end,
-          'n',
-          'Toggle file explorer',
-        },
-      },
-      setup = function()
-        local ignored = { 'node_modules', '__pycache__', 'dist' }
-        local filter_hide = function(fs_entry)
-          if vim.startswith(fs_entry.name, '.') then
-            return false
-          end
-          return not vim.list_contains(ignored, fs_entry.name)
-        end
-        require('mini.files').setup({
-          content = { filter = filter_hide },
-          mappings = {
-            close = '<Esc>',
-            go_in = 'L', -- keep it open
-            go_in_plus = 'l',
-            go_out = 'H',
-            go_out_plus = 'h',
-          },
-          options = {
-            permanent_delete = false, -- internal dust bin
-            use_as_default_explorer = true,
-          },
-        })
-      end,
-    }, -- }}}
     { src = 'kdheepak/lazygit.nvim', -- {{{
       cmd = {
         'LazyGit',
@@ -1511,7 +1466,7 @@ do
         'LazyGitFilter',
         'LazyGitFilterCurrentFile',
       },
-    }, -- }}}
+    },                              -- }}}
     { src = 'folke/which-key.nvim', -- {{{
       on = 'UIEnter',
       setup = function()
