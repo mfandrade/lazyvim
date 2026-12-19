@@ -1252,8 +1252,7 @@ do
       setup = function()
         local conform = require('conform')
 
-        local function node_to_range(bufnr, node)
-          local sr, sc, er, ec = node:range()
+        local function range_from_bounds(bufnr, sr, sc, er, ec)
           local end_row = er + 1
           local end_col = ec
           if end_col == 0 and end_row > sr + 1 then
@@ -1261,10 +1260,36 @@ do
             local prev_line = vim.api.nvim_buf_get_lines(bufnr, end_row - 1, end_row, false)[1] or ''
             end_col = #prev_line
           end
+          local start_row = sr + 1
+          if start_row > end_row or (start_row == end_row and sc >= end_col) then
+            return nil -- empty block ex.: {} ou do end)
+          end
           return {
-            start = { sr + 1, sc },
+            start = { start_row, sc },
             ['end'] = { end_row, end_col },
           }
+        end
+
+        local function get_inner_block_range(bufnr, row0, col, root)
+          local node = vim.treesitter.get_node({ bufnr = bufnr, pos = { row0, col } })
+          while node and node ~= root do
+            local ntype = node:type()
+            -- Lua do..end, if..then..else..end, function..end...
+            if ntype == 'block' then
+              local sr, sc, er, ec = node:range()
+              return range_from_bounds(bufnr, sr, sc, er, ec)
+            end
+            -- Lua ({ ... }) and JS/TS/JSON ({ ... }, [ ... ])
+            if (ntype == 'table_constructor' or ntype == 'statement_block' or ntype == 'object' or ntype == 'array')
+                and node:child_count() >= 2
+            then
+              local sr, sc = node:child(0):end_()
+              local er, ec = node:child(node:child_count() - 1):start()
+              return range_from_bounds(bufnr, sr, sc, er, ec)
+            end
+            node = node:parent()
+          end
+          return nil
         end
 
         local function get_current_scope_range(bufnr)
@@ -1274,7 +1299,8 @@ do
             return nil
           end
 
-          local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+          local cursor = vim.api.nvim_win_get_cursor(0)
+          local row, col = cursor[1], cursor[2]
           local row0 = row - 1
           local lang = parser:language_for_range({ row0, col, row0, col }):lang()
           local tree = parser:trees()[1]
@@ -1283,53 +1309,53 @@ do
             return nil
           end
 
+          -- 1. *.inner via nvim-treesitter-textobjects
           local best_node, best_span
-          local function consider(node)
-            if not node or node == root then
-              return
-            end
-            local sr, sc, er, ec = node:range()
-            local after_start = (row0 > sr) or (row0 == sr and col >= sc)
-            local before_end = (row0 < er) or (row0 == er and col <= ec)
-            if after_start and before_end then
-              local span = (er - sr) * 100000 + (ec - sc)
-              if not best_span or span < best_span then
-                best_node, best_span = node, span
-              end
-            end
-          end
-
-          -- 1. lexical scope (@local.scope) or function/block (@*.outer) via treesitter queries
-          local sources = {
-            { group = 'locals',      captures = { ['local.scope'] = true } },
-            { group = 'textobjects', captures = { ['function.outer'] = true, ['block.outer'] = true } },
+          local inner_captures = {
+            ['block.inner'] = true,
+            ['conditional.inner'] = true,
+            ['loop.inner'] = true,
+            ['function.inner'] = true,
           }
-          for _, src in ipairs(sources) do
-            local query = vim.treesitter.query.get(lang, src.group)
-            if query then
-              for id, node in query:iter_captures(root, bufnr, row0, row0 + 1) do
-                if src.captures[query.captures[id]] then
-                  consider(node)
+          local query = vim.treesitter.query.get(lang, 'textobjects')
+          if query then
+            for id, node in query:iter_captures(root, bufnr, row0, row0 + 1) do
+              if inner_captures[query.captures[id]] then
+                local sr, sc, er, ec = node:range()
+                local after_start = (row0 > sr) or (row0 == sr and col >= sc)
+                local before_end = (row0 < er) or (row0 == er and col <= ec)
+                if after_start and before_end then
+                  local span = (er - sr) * 100000 + (ec - sc)
+                  if not best_span or span < best_span then
+                    best_node, best_span = node, span
+                  end
                 end
               end
-              if best_node then
-                return node_to_range(bufnr, best_node)
-              end
+            end
+            if best_node then
+              local sr, sc, er, ec = best_node:range()
+              return range_from_bounds(bufnr, sr, sc, er, ec)
             end
           end
 
-          -- 2. fallback to statement/declaration under the cursor (ex.: top-level)
+          -- 2. fallback in AST to block / statement_block
+          local inner_range = get_inner_block_range(bufnr, row0, col, root)
+          if inner_range then
+            return inner_range
+          end
+
+          -- 3. fallback top-level (declaration/statement since file root)
           local node = vim.treesitter.get_node({ bufnr = bufnr, pos = { row0, col } })
           while node and node:parent() and node:parent() ~= root do
             node = node:parent()
           end
           if node and node ~= root then
-            return node_to_range(bufnr, node)
+            local sr, sc, er, ec = node:range()
+            return range_from_bounds(bufnr, sr, sc, er, ec)
           end
 
           return nil
         end
-
         conform.setup({
           formatters_by_ft = {
             lua = { 'stylua' },
@@ -1343,8 +1369,16 @@ do
             sh = { 'shfmt' },
             bash = { 'shfmt' },
           },
+          formatters = {
+            -- no range_args, conform formats only in memory, applying diffs
+            stylua = {
+              inherit = false,
+              command = 'stylua',
+              args = { '--search-parent-directories', '--stdin-filepath', '$FILENAME', '-' },
+            },
+          },
           format_on_save = function(bufnr)
-            if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
+            if vim.b[bufnr].disable_autoformat then
               return
             end
             return {
@@ -1375,13 +1409,8 @@ do
 
         vim.keymap.set('n', '<leader>cs', function()
           vim.b.disable_autoformat = not vim.b.disable_autoformat
-          vim.notify('Buffer format on save: ' .. (vim.b.disable_autoformat and 'OFF' or 'ON'))
-        end, { desc = 'Toggle buffer format on save' })
-
-        vim.keymap.set('n', '<leader>cS', function()
-          vim.g.disable_autoformat = not vim.g.disable_autoformat
-          vim.notify('Global format on save: ' .. (vim.g.disable_autoformat and 'OFF' or 'ON'))
-        end, { desc = 'Toggle global format on save' })
+          vim.notify('Format on save: ' .. (vim.b.disable_autoformat and 'OFF' or 'ON'))
+        end, { desc = 'Toggle format on save' })
       end,
     },                                  -- }}}
     { src = 'chrisgrieser/nvim-spider', -- {{{
@@ -1468,7 +1497,7 @@ do
       end,
     },                              -- }}}
     { src = 'nvim-mini/mini.pairs', -- {{{
-      on = 'InsertEnter',
+  on = 'InsertEnter',
       setup = function() require('mini.pairs').setup({}) end,
     },                              -- }}}
     { src = 'abecodes/tabout.nvim', -- {{{
@@ -1488,8 +1517,8 @@ do
       },
     },                              -- }}}
     { src = 'folke/which-key.nvim', -- {{{
-      on = 'UIEnter',
-      setup = function()
+  on = 'UIEnter',
+       setup = function()
         local wk = require('which-key')
         wk.setup({
           preset = 'helix',
@@ -1521,7 +1550,6 @@ do
         })
       end,
     }, --- }}}
-
   })   -- vim_pack_add()
 end
 --- }}}
