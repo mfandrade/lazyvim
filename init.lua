@@ -1372,10 +1372,7 @@ do
       setup = function() require('mini.pairs').setup({}) end,
     },                              -- }}}
     { src = 'abecodes/tabout.nvim', -- {{{
-      keys = {
-        { '<Tab>',   '<Tab>',   'i', 'Tabout forward' },
-        { '<S-Tab>', '<S-Tab>', 'i', 'Tabout backward' },
-      },
+      on = 'InsertEnter',
       setup = function()
         require('tabout').setup({})
       end,
@@ -1403,7 +1400,7 @@ do
           if vim.startswith(fs_entry.name, '.') then
             return false
           end
-          return not vim.list_contains(ignored, fs_entry)
+          return not vim.list_contains(ignored, fs_entry.name)
         end
         require('mini.files').setup({
           content = { filter = filter_hide },
