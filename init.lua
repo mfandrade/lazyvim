@@ -520,7 +520,7 @@ do
   end, 'n', 'Toggle line numbering')
   map('<leader>w', toggle_vim_opt('wrap'), 'n', 'Toggle line wrap')
   map('<leader>t', toggle_vim_opt('expandtab'), 'n', 'Toggle expandtab')
-  map('<leader>c', toggle_vim_opt('conceallevel', { 0, 3, 1 }), 'n', 'Toggle conceallevel')
+  map('<leader>C', toggle_vim_opt('conceallevel', { 0, 3, 1 }), 'n', 'Toggle conceallevel')
   map('<leader>T', '<cmd>TransparentToggle<CR>', 'n', 'Toggle transparent background')
   map('<leader>gg', '<cmd>LazyGit<CR>', 'n', 'Open LazyGit')
 
@@ -533,25 +533,25 @@ do
   -- map('grx', vim.lsp.codelens.run, 'n', 'Run codelens')
   -- map('gO', vim.lsp.buf.document_symbol, 'n', 'Document symbols')
   del('gra')
-  map('ga', function() vim.lsp.buf.code_action() end, { 'n', 'x' }, 'Code action')
+  map('<leader>ca', function() vim.lsp.buf.code_action() end, { 'n', 'x' }, 'Code action')
 
   del('gri')
-  map('gi', function() vim.lsp.buf.implementation() end, 'n', 'Goto implementation')
+  map('<leader>ci', function() vim.lsp.buf.implementation() end, 'n', 'Goto implementation')
 
   del('grn')
-  map('gr', function() vim.lsp.buf.rename() end, 'n', 'Rename symbol')
+  map('<leader>cr', function() vim.lsp.buf.rename() end, 'n', 'Rename symbol')
 
   del('grr')
-  map('gR', function() vim.lsp.buf.references() end, 'n', 'References')
+  map('<leader>cR', function() vim.lsp.buf.references() end, 'n', 'References')
 
   del('grt')
-  map('gt', function() vim.lsp.buf.type_definition() end, 'n', 'Goto type definition')
+  map('<leader>ct', function() vim.lsp.buf.type_definition() end, 'n', 'Goto type definition')
 
   del('grx')
-  map('gC', function() vim.lsp.codelens.run() end, 'n', 'Run codelens')
+  map('<leader>cC', function() vim.lsp.codelens.run() end, 'n', 'Run codelens')
 
   del('gO')
-  map('go', function() vim.lsp.buf.document_symbol() end, 'n', 'Document symbols')
+  map('<leader>co', function() vim.lsp.buf.document_symbol() end, 'n', 'Document symbols')
 
   -- map('<C-s>', vim.lsp.buf.signature_help, 'i', 'Signature help')
   -- del('<C-s>') -- remaped into 'Save file'
@@ -1223,66 +1223,149 @@ do
         vim.keymap.set('n', '<leader>hw', gitsigns.toggle_word_diff)
 
         vim.keymap.set({ 'o', 'x' }, 'ih', gitsigns.select_hunk) -- object
+      end,
+    },                                                           -- }}}
+    -- edit
+    {
+      src = 'stevearc/conform.nvim',                             -- {{{
+      on = { 'BufReadPost', 'BufNewFile' },
+      keys = {
+        { '<leader>cf', '<leader>cf', { 'n', 'x' }, 'Format current scope / selection' },
+        { '<leader>cF', '<leader>cF', 'n',          'Format entire file' },
+      },
+      setup = function()
+        local conform = require('conform')
 
-        local no_trim_ft = {
-          'markdown',
-          'make',
-          'diff',
-          'gitcommit',
-          'gitrebase',
-          'text',
-        }
-
-        local function modified_ranges(bufnr)
-          local hunks = gitsigns.get_hunks(bufnr)
-          if not hunks or vim.tbl_isempty(hunks) then
-            local line = vim.api.nvim_win_get_cursor(0)[1]
-            return { { line, line } }
+        local function node_to_range(bufnr, node)
+          local sr, sc, er, ec = node:range()
+          local end_row = er + 1
+          local end_col = ec
+          if end_col == 0 and end_row > sr + 1 then
+            end_row = end_row - 1
+            local prev_line = vim.api.nvim_buf_get_lines(bufnr, end_row - 1, end_row, false)[1] or ''
+            end_col = #prev_line
           end
-
-          local ranges = {}
-          for _, h in ipairs(hunks) do
-            local added = h.added
-            if added and added.count > 0 then
-              table.insert(ranges, { added.start, added.start + added.count - 1 })
-            end
-          end
-          return ranges
+          return {
+            start = { sr + 1, sc },
+            ['end'] = { end_row, end_col },
+          }
         end
 
-        vim.api.nvim_create_autocmd('BufWritePre', {
-          group = vim.api.nvim_create_augroup('gitsigns_TrimModifiedLines', { clear = true }),
-          callback = function(ev)
-            local bufnr = ev.buf
-            if no_trim_ft[vim.bo[bufnr].filetype] or not vim.bo[bufnr].modifiable then
+        local function get_current_scope_range(bufnr)
+          bufnr = (bufnr and bufnr ~= 0) and bufnr or vim.api.nvim_get_current_buf()
+          local ok_parser, parser = pcall(vim.treesitter.get_parser, bufnr)
+          if not ok_parser or not parser then
+            return nil
+          end
+
+          local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+          local row0 = row - 1
+          local lang = parser:language_for_range({ row0, col, row0, col }):lang()
+          local tree = parser:trees()[1]
+          local root = tree and tree:root()
+          if not root then
+            return nil
+          end
+
+          local best_node, best_span
+          local function consider(node)
+            if not node or node == root then
               return
             end
-
-            local view = vim.fn.winsaveview()
-            local line_count = vim.api.nvim_buf_line_count(bufnr)
-
-            for _, r in ipairs(modified_ranges(bufnr)) do
-              local s = math.max(1, r[1])
-              local e = math.min(line_count, r[2])
-              if s <= e then
-                local lines = vim.api.nvim_buf_get_lines(bufnr, s - 1, e, false)
-                local changed = false
-                for i, l in ipairs(lines) do
-                  local trimmed = l:gsub('%s+$', '')
-                  if trimmed ~= l then
-                    lines[i] = trimmed
-                    changed = true
-                  end
-                end
-                if changed then
-                  vim.api.nvim_buf_set_lines(bufnr, s - 1, e, false, lines)
-                end
+            local sr, sc, er, ec = node:range()
+            local after_start = (row0 > sr) or (row0 == sr and col >= sc)
+            local before_end = (row0 < er) or (row0 == er and col <= ec)
+            if after_start and before_end then
+              local span = (er - sr) * 100000 + (ec - sc)
+              if not best_span or span < best_span then
+                best_node, best_span = node, span
               end
             end
+          end
 
-            vim.fn.winrestview(view)
+          -- 1. lexical scope (@local.scope) or function/block (@*.outer) via treesitter queries
+          local sources = {
+            { group = 'locals',      captures = { ['local.scope'] = true } },
+            { group = 'textobjects', captures = { ['function.outer'] = true, ['block.outer'] = true } },
+          }
+          for _, src in ipairs(sources) do
+            local query = vim.treesitter.query.get(lang, src.group)
+            if query then
+              for id, node in query:iter_captures(root, bufnr, row0, row0 + 1) do
+                if src.captures[query.captures[id]] then
+                  consider(node)
+                end
+              end
+              if best_node then
+                return node_to_range(bufnr, best_node)
+              end
+            end
+          end
+
+          -- 2. fallback to statement/declaration under the cursor (ex.: top-level)
+          local node = vim.treesitter.get_node({ bufnr = bufnr, pos = { row0, col } })
+          while node and node:parent() and node:parent() ~= root do
+            node = node:parent()
+          end
+          if node and node ~= root then
+            return node_to_range(bufnr, node)
+          end
+
+          return nil
+        end
+
+        conform.setup({
+          formatters_by_ft = {
+            lua = { 'stylua' },
+            javascript = { 'prettierd', 'prettier', stop_after_first = true },
+            typescript = { 'prettierd', 'prettier', stop_after_first = true },
+            javascriptreact = { 'prettierd', 'prettier', stop_after_first = true },
+            typescriptreact = { 'prettierd', 'prettier', stop_after_first = true },
+            json = { 'prettierd', 'prettier', stop_after_first = true },
+            yaml = { 'prettierd', 'prettier', stop_after_first = true },
+            markdown = { 'prettierd', 'prettier', stop_after_first = true },
+            sh = { 'shfmt' },
+            bash = { 'shfmt' },
+          },
+          format_on_save = function(bufnr)
+            if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
+              return
+            end
+            return {
+              timeout_ms = 500,
+              lsp_format = 'fallback',
+              range = get_current_scope_range(bufnr),
+            }
           end,
         })
+
+        vim.o.formatexpr = "v:lua.require'conform'.formatexpr()"
+
+        vim.keymap.set('n', '<leader>cf', function()
+          conform.format({
+            async = true,
+            lsp_format = 'fallback',
+            range = get_current_scope_range(0),
+          })
+        end, { desc = 'Format current scope' })
+
+        vim.keymap.set('x', '<leader>cf', function()
+          conform.format({ async = true, lsp_format = 'fallback' })
+        end, { desc = 'Format visual selection' })
+
+        vim.keymap.set('n', '<leader>cF', function()
+          conform.format({ async = true, lsp_format = 'fallback' })
+        end, { desc = 'Format entire file' })
+
+        vim.keymap.set('n', '<leader>cs', function()
+          vim.b.disable_autoformat = not vim.b.disable_autoformat
+          vim.notify('Buffer format on save: ' .. (vim.b.disable_autoformat and 'OFF' or 'ON'))
+        end, { desc = 'Toggle buffer format on save' })
+
+        vim.keymap.set('n', '<leader>cS', function()
+          vim.g.disable_autoformat = not vim.g.disable_autoformat
+          vim.notify('Global format on save: ' .. (vim.g.disable_autoformat and 'OFF' or 'ON'))
+        end, { desc = 'Toggle global format on save' })
       end,
     }, -- }}}
     -- edit
@@ -1319,8 +1402,10 @@ do
           end
         end
 
-        vim.keymap.set('n', '<C-a>', function() boole_run('increment') end, { silent = true, desc = 'Increment/cycle values forward' })
-        vim.keymap.set('n', '<C-x>', function() boole_run('decrement') end, { silent = true, desc = 'Decrement/cycle values backward' })
+        vim.keymap.set('n', '<C-a>', function() boole_run('increment') end,
+          { silent = true, desc = 'Increment/cycle values forward' })
+        vim.keymap.set('n', '<C-x>', function() boole_run('decrement') end,
+          { silent = true, desc = 'Decrement/cycle values backward' })
       end,
     },                                     -- }}}
     { src = 'catgoose/nvim-colorizer.lua', -- {{{
@@ -1416,7 +1501,6 @@ do
             use_as_default_explorer = true,
           },
         })
-
       end,
     }, -- }}}
     { src = 'kdheepak/lazygit.nvim', -- {{{
@@ -1437,26 +1521,26 @@ do
           spec = {
             {
               mode = { 'n', 'v' },
-              { '<leader>f', group = 'file/find' },
-              { '<leader>b', group = 'buffer' },
-              { '<leader>h', group = 'hunks' },
-              { '<leader>g', group = 'git' },
+              { '<leader>b',     group = 'buffer' },
+              { '<leader>c',     group = 'code' },
+              { '<leader>f',     group = 'file/find' },
+              { '<leader>g',     group = 'git' },
+              { '<leader>h',     group = 'hunks' },
               { '<leader><Tab>', group = 'tabs' },
-              { 'g', group = 'goto/lsp' },
-              { 's', group = 'surround' },
-              { '[', group = 'prev' },
-              { ']', group = 'next' },
+              { 's',             group = 'surround' },
+              { '[',             group = 'prev' },
+              { ']',             group = 'next' },
 
               -- don't pollut my shortcuts
-              { '<leader>0', hidden = true },
-              { '<leader>.', hidden = true },
-              { '<leader>,', hidden = true },
-              { '<leader>;', hidden = true },
-              { '<leader>\\', hidden = true },
-              { '<leader>:', hidden = true },
-              { '<leader>)', hidden = true },
-              { '<leader>]', hidden = true },
-              { '<leader>}', hidden = true },
+              { '<leader>0',     hidden = true },
+              { '<leader>.',     hidden = true },
+              { '<leader>,',     hidden = true },
+              { '<leader>;',     hidden = true },
+              { '<leader>\\',    hidden = true },
+              { '<leader>:',     hidden = true },
+              { '<leader>)',     hidden = true },
+              { '<leader>]',     hidden = true },
+              { '<leader>}',     hidden = true },
             },
           },
         })
