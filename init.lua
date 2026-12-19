@@ -226,7 +226,7 @@ do
   map('kj', '<Esc>', 'i', 'Exit insert mode')
 
   map('<C-s>', '<cmd>update<CR>', 'n', 'Save file')
-  map('<C-S-s>', '<cmd>noautocmd update<CR>', 'n', 'Save file (no autocmd)')
+  -- map('<C-S-s>', '<cmd>noautocmd update<CR>', 'n', 'Save file (no autocmd)')
   map('<leader>q', '<cmd>quit<CR>', 'n', 'Quit window')
   map('<leader>Q', '<cmd>qall<CR>', 'n', 'Quit all windows')
 
@@ -287,6 +287,9 @@ do
   map('gg', 'gg^', 'n', 'First line')
   map('+', function()
     return (vim.v.count > 0 and vim.v.count or '') .. '<C-a>'
+  map('g=', '=', { 'n', 'x' }, 'Reindent')
+  map('g==', '==', 'n', 'Reindent line')
+  map('+', function() return (vim.v.count > 0 and vim.v.count or '') .. '<C-a>'
   end, 'n', 'Increment', { expr = true, remap = true })
   map('-', function()
     return (vim.v.count > 0 and vim.v.count or '') .. '<C-x>'
@@ -711,7 +714,7 @@ do
   vim.api.nvim_create_autocmd('LspAttach', {
     desc = 'Native LSP completion without plugins',
     callback = function(ev)
-      vim.bo[ev.buf].formatexpr = nil
+      -- vim.bo[ev.buf].formatexpr = nil
       vim.lsp.document_color.enable(false, { bufnr = ev.buf })
       local client = vim.lsp.get_client_by_id(ev.data.client_id)
       if client and client:supports_method('textDocument/completion') then
