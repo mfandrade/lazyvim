@@ -294,8 +294,12 @@ do
   -- conveniences
   map('<leader>0', '^', 'n', 'First non-blank char')
   map('gg', 'gg^', 'n', 'First line')
-  map('+', '<C-a>', 'n', 'Increment')
-  map('-', '<C-x>', 'n', 'Decrement')
+  map('+', function()
+    return (vim.v.count > 0 and vim.v.count or '') .. '<C-a>'
+  end, 'n', 'Increment', { expr = true, remap = true })
+  map('-', function()
+    return (vim.v.count > 0 and vim.v.count or '') .. '<C-x>'
+  end, 'n', 'Decrement', { expr = true, remap = true })
   map('<', '<gv', 'x', 'Indent left')
   map('>', '>gv', 'x', 'Indent right')
   map('n', 'nzzzv', 'n', 'Next search result')
@@ -994,13 +998,14 @@ do
           local keymap, target, mode, desc, opts = entry[1], entry[2], entry[3] or 'n', entry[4], entry[5]
           local full_opts = vim.tbl_extend('force', { silent = true, desc = desc }, opts or {})
           vim.keymap.set(mode, keymap, function()
+            local count = vim.v.count > 0 and tostring(vim.v.count) or ''
             if not load() then
               return
             end
             if type(target) == 'function' then
               target()
             elseif type(target) == 'string' then
-              local keys = vim.api.nvim_replace_termcodes(target, true, false, true)
+              local keys = vim.api.nvim_replace_termcodes(count .. target, true, false, true)
               vim.api.nvim_feedkeys(keys, 'm', false)
             end
           end, full_opts)
@@ -1303,6 +1308,19 @@ do
             { 'left', 'down', 'up', 'right' },
           },
         })
+
+        local function boole_run(direction)
+          local count = vim.v.count
+          if count > 0 then
+            local key = direction == 'increment' and '\x01' or '\x18'
+            vim.cmd('normal! ' .. count .. key)
+          else
+            vim.cmd('Boole ' .. direction)
+          end
+        end
+
+        vim.keymap.set('n', '<C-a>', function() boole_run('increment') end, { silent = true, desc = 'Increment/cycle values forward' })
+        vim.keymap.set('n', '<C-x>', function() boole_run('decrement') end, { silent = true, desc = 'Decrement/cycle values backward' })
       end,
     },                                     -- }}}
     { src = 'catgoose/nvim-colorizer.lua', -- {{{
