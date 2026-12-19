@@ -13,7 +13,6 @@ do
   vim.g.loaded_matchit = 1
   vim.g.loaded_matchparen = 1
   vim.g.loaded_netrwPlugin = 1
-  vim.g.loaded_netrwPlugin = 1
   vim.g.loaded_remote_plugins = 1
   vim.g.loaded_shada_plugin = 1
   vim.g.loaded_spellfile_plugin = 1
@@ -199,7 +198,7 @@ do
   -- @return nil
   local function map(keymap, target, mode, desc, opts)
     local options = vim.tbl_extend('force', { silent = true, remap = false, desc = desc or '' }, opts or {})
-      vim.keymap.set(mode or 'n', keymap, target, options)
+    vim.keymap.set(mode or 'n', keymap, target, options)
   end
 
   local function del(keymap, mode, opts)
@@ -430,13 +429,15 @@ do
     local idx = vim.fn.index(bufs, vim.api.nvim_get_current_buf())
     return idx >= 0 and idx + 1 or nil
   end
-  local function bnext_no_wrap() local bufs = listed_bufs()
+  local function bnext_no_wrap()
+    local bufs = listed_bufs()
     local idx = current_buf_index(bufs)
     if idx and idx < #bufs then
       vim.cmd.bnext()
     end
   end
-  local function bprev_no_wrap() local bufs = listed_bufs()
+  local function bprev_no_wrap()
+    local bufs = listed_bufs()
     local idx = current_buf_index(bufs)
     if idx and idx > 1 then
       vim.cmd.bprevious()
@@ -476,27 +477,27 @@ do
     end
   end, 'n', 'Delete hidden buffers')
 
-	local function toggle_vim_opt(opt_name, values)
-		return function()
-			local cur = vim.opt[opt_name]:get()
+  local function toggle_vim_opt(opt_name, values)
+    return function()
+      local cur = vim.opt[opt_name]:get()
 
-			if values and #values > 0 then
-				local next_idx = 1
-				for i, val in ipairs(values) do
-					if val == cur then
-						next_idx = (i % #values) + 1
-						break
-					end
-				end
-				vim.opt[opt_name] = values[next_idx]
-			else
-				vim.opt[opt_name] = not cur
-			end
+      if values and #values > 0 then
+        local next_idx = 1
+        for i, val in ipairs(values) do
+          if val == cur then
+            next_idx = (i % #values) + 1
+            break
+          end
+        end
+        vim.opt[opt_name] = values[next_idx]
+      else
+        vim.opt[opt_name] = not cur
+      end
 
-			vim.cmd('set ' .. opt_name .. '?')
-		end
-	end
-	-- toggle and plugin commands
+      vim.cmd('set ' .. opt_name .. '?')
+    end
+  end
+  -- toggle and plugin commands
   map('<leader>v', toggle_vim_opt('list'), 'n', 'Toggle invisible characters')
   map('<leader>l', function()
     local nu = vim.wo.number
@@ -839,17 +840,17 @@ do
     vim.api.nvim_create_user_command('PackAdd', function(opts)
       vim.pack.add(vim.tbl_map(normalize_src, opts.fargs))
     end, {
-        nargs = '+',
-        desc = 'Add plugins (:PackAdd user/repo1 https://github.com/user/repo2)',
-      })
+      nargs = '+',
+      desc = 'Add plugins (:PackAdd user/repo1 https://github.com/user/repo2)',
+    })
 
     vim.api.nvim_create_user_command('PackDel', function(opts)
       vim.pack.del(opts.fargs)
     end, {
-        complete = completion_plugins,
-        nargs = '+',
-        desc = 'Delete plugins (:PackDel plugin1 plugin2)',
-      })
+      complete = completion_plugins,
+      nargs = '+',
+      desc = 'Delete plugins (:PackDel plugin1 plugin2)',
+    })
 
     vim.api.nvim_create_user_command('PackPrune', function()
       local non_active = vim.iter(vim.pack.get())
@@ -875,16 +876,16 @@ do
         vim.api.nvim_exec_autocmds('User', { pattern = 'PackChanged' })
       end
     end, {
-        desc = 'Delete non-active plugins from disk (:PackPrune)',
-      })
+      desc = 'Delete non-active plugins from disk (:PackPrune)',
+    })
 
     vim.api.nvim_create_user_command('PackUpdate', function(opts)
       vim.pack.update(#opts.fargs > 0 and opts.fargs or nil)
     end, {
-        complete = completion_plugins,
-        nargs = '*',
-        desc = 'Update one or all plugins (:PackUpdate [plugin1 plugin2])',
-      })
+      complete = completion_plugins,
+      nargs = '*',
+      desc = 'Update one or all plugins (:PackUpdate [plugin1 plugin2])',
+    })
 
     local skip_dialog = true
 
@@ -1109,8 +1110,8 @@ do
           if ok then
             local ft, name = vim.bo.filetype, vim.fn.expand('%:t')
             icon = (ft ~= '' and icons.get('filetype', ft))
-            or (name ~= '' and icons.get('file', name))
-            or ''
+              or (name ~= '' and icons.get('file', name))
+              or ''
           end
           return icon ~= '' and (icon .. ' ' .. fname) or fname
         end
@@ -1295,8 +1296,8 @@ do
       setup = function()
         require('boole').setup({
           mappings = {
-            increment = "<C-a>",
-            decrement = "<C-x>",
+            increment = '<C-a>',
+            decrement = '<C-x>',
           },
           allow_caps_additions = {
             { 'left', 'down', 'up', 'right' },
@@ -1450,4 +1451,3 @@ do
   })   -- vim_pack_add()
 end
 --- }}}
-
