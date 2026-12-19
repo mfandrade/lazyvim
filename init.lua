@@ -500,9 +500,8 @@ do
       vim.cmd('set ' .. opt_name .. '?')
     end
   end
-  -- toggle and plugin commands
-  map('<leader>v', toggle_vim_opt('list'), 'n', 'Toggle invisible characters')
-  map('<leader>l', function()
+
+  local function toggle_numbering()
     local nu = vim.wo.number
     local rnu = vim.wo.relativenumber
 
@@ -516,10 +515,32 @@ do
       vim.wo.number = false
       vim.wo.relativenumber = false
     end
-  end, 'n', 'Toggle line numbering')
+  end
+
+  local function toggle_zoom()
+    local wins = vim.tbl_filter(function(win)
+      return vim.api.nvim_win_get_config(win).relative == ''
+    end, vim.api.nvim_tabpage_list_wins(0))
+
+    if #wins <= 1 then
+      return
+    end
+
+    if vim.t.zoom_restore then
+      vim.cmd(vim.t.zoom_restore)
+      vim.t.zoom_restore = nil
+    else
+      vim.t.zoom_restore = vim.fn.winrestcmd()
+      vim.cmd('wincmd _ | wincmd |')
+    end
+  end
+
+  map('<leader>v', toggle_vim_opt('list'), 'n', 'Toggle invisible characters')
   map('<leader>w', toggle_vim_opt('wrap'), 'n', 'Toggle line wrap')
   map('<leader>t', toggle_vim_opt('expandtab'), 'n', 'Toggle expandtab')
   map('<leader>C', toggle_vim_opt('conceallevel', { 0, 3, 1 }), 'n', 'Toggle conceallevel')
+  map('<leader>l', toggle_numbering, 'n', 'Toggle line numbering')
+  map('<leader>z', toggle_zoom, 'n', 'Toggle zoom')
   map('<leader>T', '<cmd>TransparentToggle<CR>', 'n', 'Toggle transparent background')
   map('<leader>gg', '<cmd>LazyGit<CR>', 'n', 'Open LazyGit')
 
