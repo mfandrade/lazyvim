@@ -1190,11 +1190,11 @@ do
 
         local function sl_filestat()
           local icons_ff = { unix = '', dos = '', mac = '' }
-          local enc = vim.bo.fileencoding ~= '' and vim.bo.fileencoding or vim.o.encoding
+          -- local enc = vim.bo.fileencoding ~= '' and vim.bo.fileencoding or vim.o.encoding
           local fmt = vim.bo.fileformat ~= '' and vim.bo.fileformat or nil
           fmt = (vim.g.have_nerd_font and icons_ff[fmt] or fmt)
           local size = _format_size(vim.fn.getfsize(vim.api.nvim_buf_get_name(0)))
-          return _join_non_empty({ enc, size, fmt }, ' ')
+          return _join_non_empty({ size, fmt }, ' ')
         end
 
         local function ministatusline_left()
