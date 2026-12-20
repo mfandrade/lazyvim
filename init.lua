@@ -284,10 +284,10 @@ do
   map('<leader>0', '^', 'n', 'First non-blank char')
   map('g=', '=', { 'n', 'x' }, 'Reindent')
   map('g==', '==', 'n', 'Reindent line')
-  map('+', function() return (vim.v.count > 0 and vim.v.count or '') .. '<C-a>'
-  end, 'n', 'Increment', { expr = true, remap = true })
-  map('-', function() return (vim.v.count > 0 and vim.v.count or '') .. '<C-x>'
-  end, 'n', 'Decrement', { expr = true, remap = true })
+  -- map('+', function() return (vim.v.count > 0 and vim.v.count or '') .. '<C-a>'
+  -- end, 'n', 'Increment', { expr = true, remap = true })
+  -- map('-', function() return (vim.v.count > 0 and vim.v.count or '') .. '<C-x>'
+  -- end, 'n', 'Decrement', { expr = true, remap = true })
   map('<', '<gv', 'x', 'Indent left')
   map('>', '>gv', 'x', 'Indent right')
   map('n', 'nzzzv', 'n', 'Next search result')
