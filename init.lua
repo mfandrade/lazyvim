@@ -474,10 +474,10 @@ do
         vim.opt[opt_name] = not cur
       end
 
-      vim.cmd('set ' .. opt_name .. '?')
+      local updated = vim.opt[opt_name]:get()
+      vim.notify(string.format('%s = %s', opt_name, tostring(updated)), vim.log.levels.INFO)
     end
   end
-
   local function toggle_numbering()
     local nu = vim.wo.number
     local rnu = vim.wo.relativenumber
