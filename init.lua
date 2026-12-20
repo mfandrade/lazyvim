@@ -1278,6 +1278,68 @@ do
       end,
     },                               -- }}}
     -- util
+    { src = 'hedyhli/outline.nvim', -- {{{ 
+      cmd = 'Outline',
+      setup = function()
+        require('outline').setup({
+          outline_window = {
+            position = 'right',
+            width = 25,
+            relative_width = true,
+            auto_close = false,
+            focus_on_open = true,
+          },
+          symbol_folding = {
+            autofold_depth = 1,
+            markers = { '▶', '▼' },
+          },
+          preview_window = {
+            border = 'rounded',
+          },
+          symbols = {
+            -- only blocks, class, methods and functions
+            filter = {
+              'Module',
+              'Namespace',
+              'Package',
+              'Object',
+              'Class',
+              'Struct',
+              'Interface',
+              'Constructor',
+              'Method',
+              'StaticMethod',
+              'Function',
+            },
+          },
+          keymaps = {
+            -- adapted
+            close = { '<Esc>', 'q' },
+            goto_and_close = '<CR>',
+            toggle_preview = 'p',
+            -- folds
+            fold = { 'h', 'zc' },
+            unfold = { 'l', 'zo' },
+            fold_toggle = 'za',
+            fold_toggle_all = 'zA',
+            fold_all = {},
+            unfold_all = {},
+
+            -- defaults and disabled
+            show_help = nil,
+            rename_symbol = nil,
+            code_actions = nil,
+            goto_location = {},
+            peek_location = {},
+            restore_location = {},
+            hover_symbol = {},
+            fold_reset = {},
+            down_and_jump = {},
+            up_and_jump = {},
+          },
+        })
+      end
+    }, -- }}}
     { src = 'kdheepak/lazygit.nvim', -- {{{
       cmd = {
         'LazyGit',
@@ -1286,7 +1348,7 @@ do
         'LazyGitFilter',
         'LazyGitFilterCurrentFile',
       },
-    },                              -- }}}
+    },                             -- }}}
     { src = 'folke/which-key.nvim', -- {{{
       on = 'UIEnter',
       setup = function()
