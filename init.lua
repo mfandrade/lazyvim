@@ -435,10 +435,10 @@ do
       vim.cmd.bprevious()
     end
   end
-  map(']b', bnext_no_wrap, 'n', 'Next buffer')
-  map('[b', bprev_no_wrap, 'n', 'Prev buffer')
-  map('<S-h>', bprev_no_wrap, 'n', 'Prev buffer')
-  map('<S-l>', bnext_no_wrap, 'n', 'Next buffer')
+  -- map(']b', bnext_no_wrap, 'n', 'Next buffer')
+  -- map('[b', bprev_no_wrap, 'n', 'Prev buffer')
+  map('H', bprev_no_wrap, 'n', 'Prev buffer')
+  map('L', bnext_no_wrap, 'n', 'Next buffer')
   map('<leader>bb', '<C-^>', 'n', 'Switch back to buffer')
   map('<leader>bD', '<cmd>bdelete!<CR>', 'n', 'Delete buffer (force)')
   map('<leader>bd', function()
