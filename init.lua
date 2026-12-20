@@ -519,7 +519,8 @@ do
   map('<leader>l', toggle_numbering, 'n', 'Toggle line numbering')
   map('<leader>z', toggle_zoom, 'n', 'Toggle zoom')
   map('<leader>T', '<cmd>TransparentToggle<CR>', 'n', 'Toggle transparent background')
-  map('<leader>gg', '<cmd>LazyGit<CR>', 'n', 'Open LazyGit')
+  map('<leader>gg', '<cmd>LazyGit<CR>', 'n', 'Open LazyGit (git utility)')
+  map('<leader>o', '<cmd>Outline<CR>', 'n', 'Open Outline (symbols pane)')
 
   -- lsp and diagnostics
   -- map('gra', vim.lsp.buf.code_action, { 'n', 'x' }, 'Code action')
@@ -1005,7 +1006,7 @@ do
       setup = function() vim.cmd.colorscheme 'tokyonight-storm' end
     },
     { src = 'xiyaowong/transparent.nvim', -- {{{
-      cmd = { 'TransparentToggle' },
+      cmd = 'TransparentToggle',
       setup = function()
         local transparent = require('transparent')
         transparent.setup({ exclude_groups = { 'CursorLine' } })
@@ -1216,7 +1217,6 @@ do
             vim.cmd('Boole ' .. direction)
           end
         end
-
         vim.keymap.set('n', '<C-a>', function() boole_run('increment') end,
           { silent = true, desc = 'Increment/cycle values forward' })
         vim.keymap.set('n', '<C-x>', function() boole_run('decrement') end,
