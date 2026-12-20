@@ -596,10 +596,10 @@ do
     return vim.api.nvim_create_augroup('autocmd_' .. name, { clear = true })
   end
 
-  vim.api.nvim_create_autocmd('BufWinEnter', {
+  vim.api.nvim_create_autocmd('FileType', {
     desc = 'Better usability in help windows',
     group = augroup('HelpWindow'),
-    pattern = '*.txt',
+    pattern = 'help',
     callback = function(ev)
       if vim.bo[ev.buf].buftype == 'help' then
         vim.cmd.wincmd('T')
