@@ -379,7 +379,7 @@ do
   map('<leader>fw', function()
     local word = vim.fn.expand('<cword>')
     if word ~= '' then
-      vim.api.nvim_feedkeys(':grep ' .. vim.fn.shellescape(word), 'n', false)
+      vim.api.nvim_feedkeys(':grep ' .. vim.fn.escape(vim.fn.shellescape(word), '%#!'), 'n', false)
     else
       vim.api.nvim_feedkeys(':grep ', 'n', false)
     end
