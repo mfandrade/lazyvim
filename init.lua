@@ -1058,7 +1058,7 @@ do
       setup = function()
         local transparent = require('transparent')
         transparent.setup({ exclude_groups = { 'CursorLine' } })
-        pcall(transparent.toggle)
+        -- pcall(transparent.toggle)
       end,
     },                              -- }}}
     { src = 'nvim-mini/mini.icons', -- {{{
@@ -1290,7 +1290,7 @@ do
             },
           },
         })
-        pcall(colorizer.toggle)
+        -- pcall(colorizer.toggle)
       end,
     },                                 -- }}}
     { src = 'nvim-mini/mini.surround', -- {{{
