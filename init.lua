@@ -40,7 +40,6 @@ do
   vim.o.swapfile = false
   vim.o.undofile = true
   vim.o.undolevels = 1000
-  vim.o.undodir = vim.fn.stdpath('data') .. '/undodir'
   vim.o.grepprg = 'rg --vimgrep --smart-case'
   vim.o.grepformat = '%f:%l:%c:%m'
   vim.o.guicursor = ''
