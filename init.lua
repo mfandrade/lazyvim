@@ -604,6 +604,14 @@ do
     end,
   })
 
+  vim.api.nvim_create_autocmd({ 'BufWritePost', 'FileChangedShellPost', 'BufFilePost' }, {
+    desc = 'Caches file size as a buffer variable to avoid reading it everytime', -- @see: statusline
+    group = vim.api.nvim_create_augroup('StatuslineFileSizeCache', { clear = true }),
+    callback = function(ev)
+      vim.b[ev.buf].file_size = nil
+    end,
+  })
+
   vim.api.nvim_create_autocmd('TextYankPost', {
     desc = 'Highlight yanked text',
     group = augroup('YankHighlight'),
@@ -1193,7 +1201,11 @@ do
           -- local enc = vim.bo.fileencoding ~= '' and vim.bo.fileencoding or vim.o.encoding
           local fmt = vim.bo.fileformat ~= '' and vim.bo.fileformat or nil
           fmt = (vim.g.have_nerd_font and icons_ff[fmt] or fmt)
-          local size = _format_size(vim.fn.getfsize(vim.api.nvim_buf_get_name(0)))
+          local size = vim.b.file_size -- gets from the variable if it exists -- @see: autocmds
+          if size == nil then
+            size = _format_size(vim.fn.getfsize(vim.api.nvim_buf_get_name(0))) or false
+            vim.b.file_size = size
+          end
           return _join_non_empty({ size, fmt }, ' ')
         end
 
