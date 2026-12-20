@@ -611,6 +611,52 @@ do
     end,
   })
 
+  vim.api.nvim_create_autocmd('BufWritePre', {
+    desc = 'Trim trailing whitespaces on current line or current git hunk',
+    group = augroup('TrimWhiteSpace'),
+    callback = function(ev)
+      local buf = ev.buf
+      if not vim.bo[buf].modifiable or vim.bo[buf].readonly or vim.bo[buf].buftype ~= '' then
+        return
+      end
+
+      local function trim_range(start_line, end_line)
+        local lines = vim.api.nvim_buf_get_lines(buf, start_line - 1, end_line, false)
+        local changed = false
+        for i, line in ipairs(lines) do
+          local trimmed = line:gsub('%s+$', '')
+          if trimmed ~= line then
+            lines[i] = trimmed
+            changed = true
+          end
+        end
+        if changed then
+          vim.api.nvim_buf_set_lines(buf, start_line - 1, end_line, false, lines)
+        end
+      end
+
+      local view = vim.fn.winsaveview()
+      local ok, gs = pcall(require, 'gitsigns')
+      local hunks = ok and gs.get_hunks(buf) or nil
+
+      if hunks then
+        for _, hunk in ipairs(hunks) do
+          if hunk.type ~= 'delete' and hunk.added.count > 0 then
+            local start_line = hunk.added.start
+            local end_line = start_line + hunk.added.count - 1
+            trim_range(start_line, end_line)
+          end
+        end
+      else
+        -- fallback to current line
+        local row = vim.api.nvim_win_get_cursor(0)[1]
+        trim_range(row, row)
+      end
+
+      vim.fn.winrestview(view)
+    end,
+  })
+
   vim.api.nvim_create_autocmd({ 'InsertEnter', 'InsertLeave' }, {
     desc = 'Hide search highlight in insert mode',
     group = augroup('SearchHighlight'),
