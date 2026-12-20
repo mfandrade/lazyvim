@@ -1324,6 +1324,23 @@ do
       end,
     },                               -- }}}
     -- util
+    { src = 'folke/todo-comments.nvim',
+      on = 'FileType',
+      cmd = 'TodoQuickFix',
+      keys = {
+        { ']t',         function() require('todo-comments').jump_next() end, 'n', 'Next TODO comment' },
+        { '[t',         function() require('todo-comments').jump_prev() end, 'n', 'Prev TODO comment' },
+        { '<leader>ft', '<cmd>TodoQuickFix<CR>',                             'n', 'Find TODOs (quickfix)' },
+      },
+      setup = function()
+        require('todo-comments').setup({
+          signs = true,
+          highlight = {
+            comments_only = true, -- ignores keywords outside comments
+          },
+        })
+      end,
+    },                              -- }}}
     { src = 'hedyhli/outline.nvim', -- {{{ 
       cmd = 'Outline',
       setup = function()
