@@ -564,7 +564,7 @@ do
   map('<leader>co', function() vim.lsp.buf.document_symbol() end, 'n', 'Document symbols')
 
   -- del('<C-s>', 'i') -- 'Save file' in normal mode
-  map('<C-s>', function() vim.lsp.buf.signature_help() end, 'i', 'Signature help')
+  -- map('<C-s>', function() vim.lsp.buf.signature_help() end, 'i', 'Signature help')
 
   -- map('K', vim.lsp.buf.hover, 'n', 'Hover documentation')
   -- del('K') -- remaped into 'Scroll viewport up'
