@@ -191,7 +191,7 @@ do
   end
 
   local function del(keymap, mode, opts)
-    vim.keymap.del(mode or 'n', keymap, opts or {})
+    pcall(vim.keymap.del, mode or 'n', keymap, opts or {})
   end
 
   vim.cmd('cabbrev vm verbose map')
