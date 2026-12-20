@@ -1106,6 +1106,17 @@ do
           return sl.section_git({ icon = vim.g.have_nerd_font and '' or '' })
         end
 
+        local function sl_macro()
+          local reg = vim.fn.reg_recording()
+          if reg == '' then return '' end
+          return '@' .. reg
+        end
+
+        vim.api.nvim_create_autocmd({ 'RecordingEnter', 'RecordingLeave' }, {
+          callback = vim.schedule_wrap(function()
+            vim.cmd.redrawstatus()
+          end),
+        })
         local function sl_diagnostics()
           local counts = vim.diagnostic.count(0)
           local err = counts[vim.diagnostic.severity.ERROR] or 0
@@ -1179,7 +1190,7 @@ do
 
         local function ministatusline_right(hl)
           hl = hl or select(2, sl_vimmode())
-          local file_group = _join_non_empty({ sl_filestat(), sl_bufinfo() }, ' | ')
+          local file_group = _join_non_empty({ sl_macro(), sl_filestat(), sl_bufinfo() }, ' | ')
 
           return {
             '%=',
