@@ -641,7 +641,7 @@ do
         return
       end
 
-      local mark = vim.api.nvim_buf_get_mark(ev.buf, "'")
+      local mark = vim.api.nvim_buf_get_mark(ev.buf, '"')
       local line_count = vim.api.nvim_buf_line_count(ev.buf)
       if mark[1] <= 0 or mark[1] > line_count then
         return
