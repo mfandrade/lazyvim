@@ -515,12 +515,12 @@ do
 
   map('<leader>v', toggle_vim_opt('list'), 'n', 'Toggle invisible characters')
   map('<leader>w', toggle_vim_opt('wrap'), 'n', 'Toggle line wrap')
-  map('<leader>t', toggle_vim_opt('expandtab'), 'n', 'Toggle expandtab')
+  map('<leader>E', toggle_vim_opt('expandtab'), 'n', 'Toggle expandtab')
   map('<leader>C', toggle_vim_opt('conceallevel', { 0, 3, 1 }), 'n', 'Toggle conceallevel')
   map('<leader>l', toggle_numbering, 'n', 'Toggle line numbering')
   map('<leader>z', toggle_zoom, 'n', 'Toggle zoom')
   map('<leader>T', '<cmd>TransparentToggle<CR>', 'n', 'Toggle transparent background')
-  map('<leader>gg', '<cmd>LazyGit<CR>', 'n', 'Open LazyGit (git utility)')
+  map('<leader>g', '<cmd>LazyGit<CR>', 'n', 'Open LazyGit (git utility)')
   map('<leader>o', '<cmd>Outline<CR>', 'n', 'Open Outline (symbols pane)')
 
   -- lsp and diagnostics
@@ -563,8 +563,8 @@ do
   -- map(']d', function() vim.diagnostic.jump({ count = 1 }) end, 'n', 'Next diagnostic')
   -- map('[D', function() vim.diagnostic.jump({ count = -math.huge }) end, 'n', 'First diagnostic')
   -- map(']D', function() vim.diagnostic.jump({ count = math.huge }) end, 'n', 'Last diagnostic')
-  map('<leader>D', vim.diagnostic.setloclist, 'n', 'Diagnostics list')
-  map('<leader>d', vim.diagnostic.open_float, 'n', 'Diagnostics of the current line')
+  map('<leader>cD', vim.diagnostic.setloclist, 'n', 'Diagnostics list')
+  map('<leader>cd', vim.diagnostic.open_float, 'n', 'Diagnostics of the current line')
 
   map('<Down>', function()
     return vim.fn.pumvisible() == 1 and '<C-n>' or '<Nop>'
@@ -1460,7 +1460,10 @@ do
               { '<leader>c',     group = 'code' },
               { '<leader>f',     group = 'file/find' },
               { '<leader>g',     group = 'git' },
+              { '<leader>s',     group = 'swap' },
               { '<leader><Tab>', group = 'tabs' },
+              { '<leader>t',     group = 'test' },
+              { '<leader>tv',    group = 'vim-test' },
               { 's',             group = 'surround' },
               { '[',             group = 'prev' },
               { ']',             group = 'next' },
