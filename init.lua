@@ -42,7 +42,7 @@ do
   vim.o.undolevels = 1000
   vim.o.grepprg = 'rg --vimgrep --smart-case'
   vim.o.grepformat = '%f:%l:%c:%m'
-  vim.o.guicursor = ''
+  -- vim.o.guicursor = ''
   vim.opt.nrformats:append('unsigned')
   vim.opt.fillchars:append({ eob = ' ' })
   vim.opt.shortmess:append('Ic')
