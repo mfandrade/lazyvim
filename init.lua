@@ -88,6 +88,7 @@ do
     extends = '…',
     precedes = '…',
     eol = '⏎',
+    leadmultispace = '| ',
   }
   -- }}}
   -- Folding {{{
@@ -657,6 +658,29 @@ do
     end,
   })
 
+  local function _update_leadmultispace()
+    local sw = math.max(1, vim.fn.shiftwidth())
+    local current = vim.opt.listchars:get().leadmultispace
+    local guide = (current and current ~= '') and vim.fn.strcharpart(current, 0, 1) or '|'
+
+    vim.opt_local.listchars:append({
+      leadmultispace = guide .. string.rep(' ', sw - 1),
+    })
+  end
+
+  local indent_guide_group = augroup('IndentGuides')
+  vim.api.nvim_create_autocmd({ 'BufWinEnter', 'FileType' }, {
+    desc = 'Sync leadmultispace width with effective shiftwidth',
+    group = indent_guide_group,
+    callback = _update_leadmultispace,
+  })
+  vim.api.nvim_create_autocmd('OptionSet', {
+    desc = 'Update leadmultispace when sw changes',
+    group = indent_guide_group,
+    pattern = { 'shiftwidth', },
+    callback = _update_leadmultispace,
+  })
+
   vim.api.nvim_create_autocmd({ 'InsertEnter', 'InsertLeave' }, {
     desc = 'Hide search highlight in insert mode',
     group = augroup('SearchHighlight'),
@@ -700,7 +724,6 @@ do
       vim.wo.cursorline = true
     end,
   })
-
   vim.api.nvim_create_autocmd({ 'WinLeave', 'BufLeave' }, {
     desc = 'Disable cursorline in inactive windows',
     group = cursorline_group,
