@@ -708,7 +708,6 @@ do
   vim.api.nvim_create_autocmd('LspAttach', {
     desc = 'Native LSP completion without plugins',
     callback = function(ev)
-      -- vim.bo[ev.buf].formatexpr = nil
       vim.lsp.document_color.enable(false, { bufnr = ev.buf })
       local client = vim.lsp.get_client_by_id(ev.data.client_id)
       if client and client:supports_method('textDocument/completion') then
@@ -757,7 +756,7 @@ do
     desc = 'Avoid enter in comments to create new commented lines',
     pattern = '*',
     callback = function()
-      vim.cmd [[ set formatoptions-=cro ]]
+      vim.opt_local.formatoptions:remove({ 'c', 'r', 'o' })
     end
   })
 end -- }}}
