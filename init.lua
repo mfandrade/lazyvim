@@ -160,17 +160,22 @@ do
   vim.g.maplocalleader = '\\'
 
   --- Wrapper function for vim.keymap.set.
-  -- @param keymap #string or #string[] the keymap to be defined (lhs).
-  -- @param target #string or #function what that mapping will point to (rhs).
-  -- @param mode #string the mode in which this mapping will be created (default: 'n').
-  -- @param desc #string the textual description of this mapping (default: '').
-  -- @param opts #table other options for the mapping, like { remap = true, silent = false } (default: {}).
+  -- @param keymap #string or #string[] the keymap to be defined (lhs)
+  -- @param target #string or #function what that mapping will point to (rhs)
+  -- @param mode #string (default: 'n') the mode in which this mapping will be created
+  -- @param desc #string (default: '') the textual description of this mapping
+  -- @param opts #table (default: {}) other options for the mapping, like { remap = true, silent = false }
   -- @return nil
   local function map(keymap, target, mode, desc, opts)
     local options = vim.tbl_extend('force', { silent = true, remap = false, desc = desc or '' }, opts or {})
     vim.keymap.set(mode or 'n', keymap, target, options)
   end
 
+  -- Wrapper function for vim.keymap.del.
+  -- @param keymap #string or #string[] the keymap to be deleted (lhs)
+  -- @param mode #string (default: 'n') the mode in which this mapping will be deleted
+  -- @param opts #table (default: {}) other options for the mapping
+  -- @return nil
   local function del(keymap, mode, opts)
     pcall(vim.keymap.del, mode or 'n', keymap, opts or {})
   end
