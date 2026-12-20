@@ -282,7 +282,6 @@ do
 
   -- conveniences
   map('<leader>0', '^', 'n', 'First non-blank char')
-  map('gg', 'gg^', 'n', 'First line')
   map('g=', '=', { 'n', 'x' }, 'Reindent')
   map('g==', '==', 'n', 'Reindent line')
   map('+', function() return (vim.v.count > 0 and vim.v.count or '') .. '<C-a>'
