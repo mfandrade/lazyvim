@@ -1043,7 +1043,7 @@ do
         transparent.setup({ exclude_groups = { 'CursorLine' } })
         -- pcall(transparent.toggle)
       end,
-    },                              -- }}}
+    }, -- }}}
     { src = 'nvim-mini/mini.icons', -- {{{
       on = 'UIEnter',
       setup = function()
@@ -1196,7 +1196,7 @@ do
           },
         })
       end,
-    },                                 -- }}}
+    }, -- }}}
     { src = 'lewis6991/gitsigns.nvim', -- {{{
       on = 'BufReadPost',
       setup = function()
@@ -1218,7 +1218,7 @@ do
 
         vim.keymap.set({ 'o', 'x' }, 'ih', gitsigns.select_hunk) -- object
       end,
-    },                                                           -- }}}
+    }, -- }}}
     -- edit
     { src = 'chrisgrieser/nvim-spider', -- {{{
       keys = {
@@ -1226,7 +1226,7 @@ do
         { 'e', function() require('spider').motion('e') end, { 'n', 'o', 'x' } },
         { 'b', function() require('spider').motion('b') end, { 'n', 'o', 'x' } },
       },
-    },                            -- }}}
+    }, -- }}}
     { src = 'nat-418/boole.nvim', -- {{{
       keys = {
         { '<C-a>', '<C-a>', 'n', 'Increment/cycle values forward' },
@@ -1257,7 +1257,7 @@ do
         vim.keymap.set('n', '<C-x>', function() boole_run('decrement') end,
           { silent = true, desc = 'Decrement/cycle values backward' })
       end,
-    },                                     -- }}}
+    }, -- }}}
     { src = 'catgoose/nvim-colorizer.lua', -- {{{
       cmd = { 'ColorizerToggle' },
       setup = function()
@@ -1277,7 +1277,7 @@ do
         })
         -- pcall(colorizer.toggle)
       end,
-    },                                 -- }}}
+    }, -- }}}
     { src = 'nvim-mini/mini.surround', -- {{{
       keys = {
         { 'sa', 'sa', { 'n', 'x' }, 'Surround add' },
@@ -1301,19 +1301,37 @@ do
           },
         })
       end,
-    },                              -- }}}
+    }, -- }}}
     { src = 'nvim-mini/mini.pairs', -- {{{
       on = 'InsertEnter',
       setup = function() require('mini.pairs').setup({}) end,
-    },                              -- }}}
-    { src = 'abecodes/tabout.nvim', -- {{{
+    }, -- }}}
+    { src = 'saghen/blink.cmp', -- {{{
+      version = vim.version.range('1.*'),
       on = 'InsertEnter',
       setup = function()
-        require('tabout').setup({})
+        vim.pack.add({ 'https://github.com/rafamadriz/friendly-snippets' }, { confirm = false })
+        require('blink.cmp').setup({
+          keymap = {
+            preset = 'none',
+            ['<Down>']    = { 'select_next', 'fallback' },
+            ['<Up>']      = { 'select_prev', 'fallback' },
+            ['<Right>']   = { 'select_and_accept', 'fallback' },
+            ['<C-e>']     = { 'hide', 'fallback' },
+            ['<C-Space>'] = { 'show', 'show_documentation', 'hide_documentation' },
+            ['<Tab>']     = { 'snippet_forward', 'fallback' },
+            ['<S-Tab>']   = { 'snippet_backward', 'fallback' },
+          },
+          appearance = {
+            nerd_font_variant = 'mono',
+          },
+          signature = {
+            enabled = true,
+          },
+        })
       end,
-    },                               -- }}}
-    -- util
-    { src = 'folke/todo-comments.nvim',
+    }, -- }}}
+    { src = 'folke/todo-comments.nvim', -- {{{
       on = 'FileType',
       cmd = 'TodoQuickFix',
       keys = {
@@ -1329,7 +1347,7 @@ do
           },
         })
       end,
-    },                              -- }}}
+    }, -- }}}
     { src = 'hedyhli/outline.nvim', -- {{{ 
       cmd = 'Outline',
       setup = function()
@@ -1400,7 +1418,7 @@ do
         'LazyGitFilter',
         'LazyGitFilterCurrentFile',
       },
-    },                             -- }}}
+    }, -- }}}
     { src = 'folke/which-key.nvim', -- {{{
       on = 'UIEnter',
       setup = function()
