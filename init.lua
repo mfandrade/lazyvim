@@ -286,16 +286,6 @@ do
   map('`', "'", { 'n', 'x', 'o' }, 'Jump to mark')
   map("'", '`', { 'n', 'x', 'o' }, 'Jump to mark (exact position)')
 
-  map('<C-Space>', function()
-    vim.lsp.completion.get()
-  end, 'i', 'Trigger LSP completion')
-  map('<Tab>', function()
-    return vim.snippet.active({ direction = 1 }) and '<cmd>lua vim.snippet.jump(1)<CR>' or '<Tab>'
-  end, { 'i', 's' }, 'Next snippet placeholder', { expr = true })
-  map('<S-Tab>', function()
-    return vim.snippet.active({ direction = -1 }) and '<cmd>lua vim.snippet.jump(-1)<CR>' or '<S-Tab>'
-  end, { 'i', 's' }, 'Prev snippet placeholder', { expr = true })
-
   -- line movements
   map('<A-j>', '<cmd>move .+1<CR>==', 'n', 'Move line down')
   map('<A-k>', '<cmd>move .-2<CR>==', 'n', 'Move line up')
@@ -545,18 +535,6 @@ do
   map('<leader>cD', vim.diagnostic.setloclist, 'n', 'Diagnostics list')
   map('<leader>cd', vim.diagnostic.open_float, 'n', 'Diagnostics of the current line')
 
-  map('<Down>', function()
-    return vim.fn.pumvisible() == 1 and '<C-n>' or '<Nop>'
-  end, 'i', 'Next completion item', { expr = true })
-  map('<Up>', function()
-    return vim.fn.pumvisible() == 1 and '<C-p>' or '<Nop>'
-  end, 'i', 'Prev completion item', { expr = true })
-  map('<Right>', function()
-    if vim.fn.pumvisible() == 1 then
-      return vim.fn.complete_info({ 'selected' }).selected ~= -1 and '<C-y>' or '<Nop>'
-    end
-    return '<Nop>'
-  end, 'i', 'Accept selected completion item', { expr = true })
 end -- }}}
 -- 3-#AUTOCOMMANDS ---------------------------------------------------------------------------- {{{
 do
@@ -750,13 +728,9 @@ do
   })
 
   vim.api.nvim_create_autocmd('LspAttach', {
-    desc = 'Native LSP completion without plugins',
+    desc = 'LSP buffer attach',
     callback = function(ev)
       vim.lsp.document_color.enable(false, { bufnr = ev.buf })
-      local client = vim.lsp.get_client_by_id(ev.data.client_id)
-      if client and client:supports_method('textDocument/completion') then
-        vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
-      end
     end,
   })
 
