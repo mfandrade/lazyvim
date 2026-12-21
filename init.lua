@@ -211,7 +211,6 @@ do
   map('kj', '<Esc>', 'i', 'Exit insert mode')
 
   map('<C-s>', '<cmd>update<CR>', 'n', 'Save file')
-  -- map('<C-S-s>', '<cmd>noautocmd update<CR>', 'n', 'Save file (no autocmd)')
   map('<leader>q', '<cmd>quit<CR>', 'n', 'Quit window')
   map('<leader>Q', '<cmd>qall<CR>', 'n', 'Quit all windows')
 
@@ -272,10 +271,6 @@ do
   map('g=', '=', { 'n', 'x' }, 'Reindent')
   map('g==', '==', 'n', 'Reindent line')
   map('==', '==', 'n', 'Reindent line')
-  -- map('+', function() return (vim.v.count > 0 and vim.v.count or '') .. '<C-a>'
-  -- end, 'n', 'Increment', { expr = true, remap = true })
-  -- map('-', function() return (vim.v.count > 0 and vim.v.count or '') .. '<C-x>'
-  -- end, 'n', 'Decrement', { expr = true, remap = true })
   map('<', '<gv', 'x', 'Indent left')
   map('>', '>gv', 'x', 'Indent right')
   map('n', 'nzzzv', 'n', 'Next search result')
@@ -288,22 +283,18 @@ do
   map('<leader>k', function() vim.lsp.buf.hover() end, 'n', 'Hover documentation')
   map('J', '<C-e>', 'n', 'Scroll viewport down one line')
   map('K', '<C-y>', 'n', 'Scroll viewport up one line')
-
   map('`', "'", { 'n', 'x', 'o' }, 'Jump to mark')
   map("'", '`', { 'n', 'x', 'o' }, 'Jump to mark (exact position)')
-  -- local function move_no_scrolloff(key)
-  --   local saved = vim.o.scrolloff
-  --   vim.o.scrolloff = 0
-  --   local ok, err = pcall(vim.cmd, 'normal! ' .. key)
-  --   vim.o.scrolloff = saved
-  --   if not ok then
-  --     error(err)
-  --   end
-  -- end
-  -- map('H', function() move_no_scrolloff('H') end, 'n', 'Highest line of viewport')
-  -- map('L', function() move_no_scrolloff('L') end, 'n', 'Lowest line of viewport')
-  -- map("'", '<Nop>', 'n', 'Disable single quote (tmux prefix)')
-  -- map('M', "'", 'n', 'Jump to line mark')
+
+  map('<C-Space>', function()
+    vim.lsp.completion.get()
+  end, 'i', 'Trigger LSP completion')
+  map('<Tab>', function()
+    return vim.snippet.active({ direction = 1 }) and '<cmd>lua vim.snippet.jump(1)<CR>' or '<Tab>'
+  end, { 'i', 's' }, 'Next snippet placeholder', { expr = true })
+  map('<S-Tab>', function()
+    return vim.snippet.active({ direction = -1 }) and '<cmd>lua vim.snippet.jump(-1)<CR>' or '<S-Tab>'
+  end, { 'i', 's' }, 'Prev snippet placeholder', { expr = true })
 
   -- line movements
   map('<A-j>', '<cmd>move .+1<CR>==', 'n', 'Move line down')
@@ -350,20 +341,8 @@ do
   map('<leader>-', '<cmd>split<CR>', 'n', 'Split pane below')
   map('<leader>|', '<cmd>vsplit<CR>', 'n', 'Split pane right')
 
-  -- files (candidatos a integração com mini.files / mini.pick / mini.extra no futuro)
-  -- map('<leader>e', function()
-  --   for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-  --     local buf = vim.api.nvim_win_get_buf(win)
-  --     if vim.bo[buf].filetype == 'netrw' then
-  --       pcall(vim.api.nvim_win_close, win, false)
-  --       return
-  --     end
-  --   end
-  --   vim.cmd('Lexplore!')
-  -- end, 'n', 'Toggle file explorer')
-  map('<leader>fn', '<cmd>enew<CR>', 'n', 'New file')
-  map('<leader>ff', ':find ', 'n', 'Find file', { silent = false })
-  map('<leader>f/', ':grep ', 'n', 'Grep in files', { silent = false })
+  map('<leader>ff', ':find ', 'n', 'find: [f]ile', { silent = false })
+  map('<leader>f/', ':grep ', 'n', 'find: Grep', { silent = false })
   map('<leader>fw', function()
     local word = vim.fn.expand('<cword>')
     if word ~= '' then
