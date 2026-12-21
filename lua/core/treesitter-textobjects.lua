@@ -48,10 +48,10 @@ return {
     end
 
     -- 2. SWAP (swap current node with the next or previous)
-    map('n', '<leader>sa', function() swap.swap_next('@parameter.inner') end, 'Swap next argument')
-    map('n', '<leader>sA', function() swap.swap_previous('@parameter.inner') end, 'Swap prev argument')
-    map('n', '<leader>sf', function() swap.swap_next('@function.outer') end, 'Swap next function')
-    map('n', '<leader>sF', function() swap.swap_previous('@function.outer') end, 'Swap prev function')
+    map('n', '<leader>sa', function() swap.swap_next('@parameter.inner') end, 'swap: Next [a]rgument')
+    map('n', '<leader>sA', function() swap.swap_previous('@parameter.inner') end, 'swap: Prev [A]rgument')
+    map('n', '<leader>sf', function() swap.swap_next('@function.outer') end, 'swap: Next [f]unction')
+    map('n', '<leader>sF', function() swap.swap_previous('@function.outer') end, 'swap: Prev [F]unction')
 
     -- 3. MOVE (sctructural navigation between start and end of nodes)
     local move_maps = {

@@ -1,24 +1,24 @@
 return {
   'nvim-neotest/neotest',
   keys = {
-    { '<leader>ta', function() require('neotest').run.attach() end,                         'n', 'Attach to test' },
-    { '<leader>tt', function() require('neotest').run.run(vim.fn.expand('%')) end,          'n', 'Run file' },
-    { '<leader>tT', function() require('neotest').run.run(vim.uv.cwd()) end,                'n', 'Run all test files' },
-    { '<leader>tr', function() require('neotest').run.run() end,                            'n', 'Run nearest' },
-    { '<leader>tl', function() require('neotest').run.run_last() end,                       'n', 'Run last' },
-    { '<leader>ts', function() require('neotest').summary.toggle() end,                     'n', 'Toggle summary' },
-    { '<leader>to', function() require('neotest').output_panel.toggle() end,                'n', 'Toggle output panel' },
-    { '<leader>tS', function() require('neotest').run.stop() end,                           'n', 'Stop' },
-    { '<leader>tw', function() require('neotest').watch.toggle(vim.fn.expand('%')) end,     'n', 'Toggle watch' },
+    { '<leader>ta', function() require('neotest').run.attach() end,                         'n', 'test: [a]ttach' },
+    { '<leader>tt', function() require('neotest').run.run(vim.fn.expand('%')) end,          'n', 'test: Run file' },
+    { '<leader>tT', function() require('neotest').run.run(vim.uv.cwd()) end,                'n', 'test: Run all files' },
+    { '<leader>tr', function() require('neotest').run.run() end,                            'n', 'test: Run nea[r]est' },
+    { '<leader>tl', function() require('neotest').run.run_last() end,                       'n', 'test: Run [l]ast' },
+    { '<leader>ts', function() require('neotest').summary.toggle() end,                     'n', 'test: Toggle [s]ummary' },
+    { '<leader>to', function() require('neotest').output_panel.toggle() end,                'n', 'test: Toggle [o]utput panel' },
+    { '<leader>tS', function() require('neotest').run.stop() end,                           'n', 'test: [S]top' },
+    { '<leader>tw', function() require('neotest').watch.toggle(vim.fn.expand('%')) end,     'n', 'test: Toggle [w]atch' },
   },
   setup = function()
     vim.pack.add({
-      'https://github.com/nvim-neotest/nvim-nio',
       'https://github.com/nvim-lua/plenary.nvim',
+      'https://github.com/nvim-neotest/nvim-nio',
       'https://github.com/nvim-neotest/neotest-jest',
       'https://github.com/nvim-neotest/neotest-python',
-      'https://github.com/rcasia/neotest-bash',
       'https://github.com/fredrikaverpil/neotest-golang',
+      'https://github.com/rcasia/neotest-bash',
     }, { confirm = false })
 
     -- Garante o runner gotestsum se Go estiver instalado

@@ -331,6 +331,17 @@ do
   map('<leader>-', '<cmd>split<CR>', 'n', 'Split pane below')
   map('<leader>|', '<cmd>vsplit<CR>', 'n', 'Split pane right')
 
+  -- files (candidatos a integração com mini.files / mini.pick / mini.extra no futuro)
+  -- map('<leader>e', function()
+  --   for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+  --     local buf = vim.api.nvim_win_get_buf(win)
+  --     if vim.bo[buf].filetype == 'netrw' then
+  --       pcall(vim.api.nvim_win_close, win, false)
+  --       return
+  --     end
+  --   end
+  --   vim.cmd('Lexplore!')
+  -- end, 'n', 'Toggle file explorer')
   map('<leader>ff', ':find ', 'n', 'find: [f]ile', { silent = false })
   map('<leader>f/', ':grep ', 'n', 'find: Grep', { silent = false })
   map('<leader>fw', function()
@@ -340,35 +351,35 @@ do
     else
       vim.api.nvim_feedkeys(':grep ', 'n', false)
     end
-  end, 'n', 'Grep word in files', { silent = false })
+  end, 'n', 'find: Grep [w]ord', { silent = false })
 
   local fileatts = {
-    n = { '%:t', 'file name' },
-    p = { '%:.', 'file path' },
-    P = { '%:p', 'absolute path' },
+    n = { '%:t', 'file [n]ame' },
+    p = { '%:.', 'file [p]ath' },
+    P = { '%:p', 'absolute [P]ath' },
   }
   for key, spec in pairs(fileatts) do
     map('<leader>f' .. key, function()
       local val = vim.fn.expand(spec[1])
       vim.fn.setreg('+', val)
-      vim.notify('Copied ' .. spec[2] .. ': ' .. val)
-    end, 'n', 'Copy ' .. spec[2] .. ' to clipboard')
+      vim.notify('Copied "' .. val .. '" to clipboard')
+    end, 'n', 'file: Copy ' .. spec[2])
   end
 
   -- tabs
-  map('<leader><Tab><Tab>', '<cmd>tabnew<CR>', 'n', 'New tab')
-  map('<leader><Tab>d', '<cmd>tabclose<CR>', 'n', 'Close tab')
-  map('<leader><Tab>o', '<cmd>tabonly<CR>', 'n', 'Close other tabs')
-  map('<leader><Tab>n', '<cmd>tabnext<CR>', 'n', 'Next tab')
-  map('<leader><Tab>p', '<cmd>tabprev<CR>', 'n', 'Prev tab')
+  map('<leader><Tab><Tab>', '<cmd>tabnew<CR>', 'n', 'tab: New')
+  map('<leader><Tab>d', '<cmd>tabclose<CR>', 'n', 'tab: Close')
+  map('<leader><Tab>o', '<cmd>tabonly<CR>', 'n', 'tab: Close [o]ther')
+  map('<leader><Tab>n', '<cmd>tabnext<CR>', 'n', 'tab: [n]ext')
+  map('<leader><Tab>p', '<cmd>tabprev<CR>', 'n', 'tab: [p]rev')
   map(']<Tab>', '<cmd>tabnext<CR>', 'n', 'Next tab')
   map('[<Tab>', '<cmd>tabprev<CR>', 'n', 'Prev tab')
   for n = 1, 9 do
-    map('<leader><Tab>' .. n, n .. 'gt', 'n', 'Tab #' .. n)
+    map('<leader><Tab>' .. n, n .. 'gt', 'n', 'tab: Goto #' .. n)
   end
 
   -- buffers
-  map('<leader>fb', ':buffer ', 'n', 'Find buffer', { silent = false })
+  map('<leader>fb', ':buffer ', 'n', 'find: [b]uffer', { silent = false })
   local function listed_bufs()
     return vim.iter(vim.fn.getbufinfo({ buflisted = 1 }))
         :map(function(i) return i.bufnr end)
@@ -396,8 +407,8 @@ do
   -- map('[b', bprev_no_wrap, 'n', 'Prev buffer')
   map('H', bprev_no_wrap, 'n', 'Prev buffer')
   map('L', bnext_no_wrap, 'n', 'Next buffer')
-  map('<leader>bb', '<C-^>', 'n', 'Switch back to buffer')
-  map('<leader>bD', '<cmd>bdelete!<CR>', 'n', 'Delete buffer (force)')
+  map('<leader>bb', '<C-^>', 'n', 'buffer: Switch [b]ack')
+  map('<leader>bD', '<cmd>bdelete!<CR>', 'n', 'buffer: [D]elete (close window)')
   map('<leader>bd', function()
     local current = vim.api.nvim_get_current_buf()
     local listed = vim.fn.getbufinfo({ buflisted = 1 })
@@ -405,7 +416,7 @@ do
       vim.cmd('bprevious')
     end
     vim.api.nvim_buf_delete(current, { force = false })
-  end, 'n', 'Delete buffer')
+  end, 'n', 'buffer: [d]elete')
   map('<leader>bo', function()
     local current = vim.api.nvim_get_current_buf()
     for _, info in ipairs(vim.fn.getbufinfo({ buflisted = 1 })) do
@@ -413,7 +424,7 @@ do
         vim.api.nvim_buf_delete(info.bufnr, { force = false })
       end
     end
-  end, 'n', 'Delete other buffers')
+  end, 'n', 'buffer: Delete [o]thers')
   map('<leader>bh', function()
     local visible = {}
     for _, win in ipairs(vim.api.nvim_list_wins()) do
@@ -424,7 +435,7 @@ do
         vim.api.nvim_buf_delete(buf, { force = false })
       end
     end
-  end, 'n', 'Delete hidden buffers')
+  end, 'n', 'buffer: Delete [h]idden')
 
   -- toggle and plugin commands
   local function toggle_vim_opt(opt_name, values)
@@ -490,7 +501,7 @@ do
   map('<leader>z', toggle_zoom, 'n', 'Toggle zoom')
   map('<leader>T', '<cmd>TransparentToggle<CR>', 'n', 'Toggle transparent background')
   map('<leader>g', '<cmd>LazyGit<CR>', 'n', 'Open LazyGit (git utility)')
-  map('<leader>o', '<cmd>Outline<CR>', 'n', 'Open Outline (symbols pane)')
+  -- map('<leader>o', '<cmd>Outline<CR>', 'n', 'Open Outline (symbols pane)') -- moved to code: Outline
 
   -- lsp and diagnostics
   -- map('gra', vim.lsp.buf.code_action, { 'n', 'x' }, 'Code action')
@@ -501,25 +512,26 @@ do
   -- map('grx', vim.lsp.codelens.run, 'n', 'Run codelens')
   -- map('gO', vim.lsp.buf.document_symbol, 'n', 'Document symbols')
   del('gra')
-  map('<leader>ca', function() vim.lsp.buf.code_action() end, { 'n', 'x' }, 'Code action')
-
-  del('gri')
-  map('<leader>ci', function() vim.lsp.buf.implementation() end, 'n', 'Goto implementation')
-
-  del('grn')
-  map('<leader>cr', function() vim.lsp.buf.rename() end, 'n', 'Rename symbol')
-
-  del('grr')
-  map('<leader>cR', function() vim.lsp.buf.references() end, 'n', 'References')
-
-  del('grt')
-  map('<leader>ct', function() vim.lsp.buf.type_definition() end, 'n', 'Goto type definition')
+  map('<leader>ca', function() vim.lsp.buf.code_action() end, { 'n', 'x' }, 'code: [a]ction')
 
   del('grx')
-  map('<leader>cC', function() vim.lsp.codelens.run() end, 'n', 'Run codelens')
+  map('<leader>cC', function() vim.lsp.codelens.run() end, 'n', 'code: [C]odelens')
+
+  del('gri')
+  map('<leader>ci', function() vim.lsp.buf.implementation() end, 'n', 'code: Goto [i]mplementation')
 
   del('gO')
-  map('<leader>co', function() vim.lsp.buf.document_symbol() end, 'n', 'Document symbols') -- TODO: use outline.nvim instead
+  -- map('<leader>co', function() vim.lsp.buf.document_symbol() end, 'n', 'code: Symb[o]ls')
+  map('<leader>co', '<cmd>Outline<CR>', 'n', 'code: [o]utline') -- moved to code: outline
+
+  del('grn')
+  map('<leader>cr', function() vim.lsp.buf.rename() end, 'n', 'code: [r]ename')
+
+  del('grr')
+  map('<leader>cR', function() vim.lsp.buf.references() end, 'n', 'code: [R]eferences')
+
+  del('grt')
+  map('<leader>ct', function() vim.lsp.buf.type_definition() end, 'n', 'code: Goto [t]ype definition')
 
   -- del('<C-s>', 'i') -- 'Save file' in normal mode
   -- map('<C-s>', function() vim.lsp.buf.signature_help() end, 'i', 'Signature help')
@@ -532,8 +544,8 @@ do
   -- map(']d', function() vim.diagnostic.jump({ count = 1 }) end, 'n', 'Next diagnostic')
   -- map('[D', function() vim.diagnostic.jump({ count = -math.huge }) end, 'n', 'First diagnostic')
   -- map(']D', function() vim.diagnostic.jump({ count = math.huge }) end, 'n', 'Last diagnostic')
-  map('<leader>cD', vim.diagnostic.setloclist, 'n', 'Diagnostics list')
-  map('<leader>cd', vim.diagnostic.open_float, 'n', 'Diagnostics of the current line')
+  map('<leader>cd', vim.diagnostic.open_float, 'n', 'code: [d]iagnostics of the line')
+  map('<leader>cD', vim.diagnostic.setloclist, 'n', 'code: [D]iagnostics list')
 
 end -- }}}
 -- 3-#AUTOCOMMANDS ---------------------------------------------------------------------------- {{{
@@ -1029,9 +1041,10 @@ do
     { require('core.lspconfig') },
     { require('core.treesitter') },
     { require('core.treesitter-textobjects') },
-    { require('core.conform') },
-    -- deps
-    { src = 'nvim-lua/plenary.nvim' },
+    { require('core.autoformat.conform') },
+    { require('core.test.vim-test') },
+    { require('core.test.neotest') },
+    { require('core.debug.nvim-dap') },
     -- ui
     { src = 'folke/tokyonight.nvim', -- default colorscheme
       setup = function() vim.cmd.colorscheme 'tokyonight-storm' end
@@ -1337,7 +1350,7 @@ do
       keys = {
         { ']t',         function() require('todo-comments').jump_next() end, 'n', 'Next TODO comment' },
         { '[t',         function() require('todo-comments').jump_prev() end, 'n', 'Prev TODO comment' },
-        { '<leader>ft', '<cmd>TodoQuickFix<CR>',                             'n', 'Find TODOs (quickfix)' },
+        { '<leader>ft', '<cmd>TodoQuickFix<CR>',                             'n', 'find: TODOs (quickfix)' },
       },
       setup = function()
         require('todo-comments').setup({
@@ -1353,7 +1366,7 @@ do
       setup = function()
         require('outline').setup({
           outline_window = {
-            position = 'right',
+            position = 'left',
             width = 25,
             relative_width = true,
             auto_close = false,
@@ -1369,6 +1382,7 @@ do
           symbols = {
             -- only blocks, class, methods and functions
             filter = {
+              'Variable',
               'Module',
               'Namespace',
               'Package',
@@ -1430,17 +1444,17 @@ do
               mode = { 'n', 'v' },
               { '<leader>b',     group = 'buffer' },
               { '<leader>c',     group = 'code' },
+              { '<leader>d',     group = 'debug' },
               { '<leader>f',     group = 'file/find' },
               { '<leader>g',     group = 'git' },
               { '<leader>s',     group = 'swap' },
-              { '<leader><Tab>', group = 'tabs' },
+              { '<leader><Tab>', group = 'tab' },
               { '<leader>t',     group = 'test' },
               { '<leader>tv',    group = 'vim-test' },
               { 's',             group = 'surround' },
               { '[',             group = 'prev' },
               { ']',             group = 'next' },
-
-              -- don't pollut my shortcuts
+              -- say no to pollution!
               { '<leader>0',     hidden = true },
               { '<leader>.',     hidden = true },
               { '<leader>,',     hidden = true },
