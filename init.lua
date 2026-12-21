@@ -908,8 +908,8 @@ do
       if type(raw_src) == 'string' then
         copy.src = normalize_src(raw_src)
       elseif type(raw_src) == 'table' and type(raw_src.src) == 'string' then
-        copy.src = vim.deepcopy(raw_src)
-        copy.src.src = normalize_src(copy.src.src)
+        copy.src = normalize_src(raw_src.src)
+        copy.version = raw_src.version or copy.version
       end
 
       assert(copy.src ~= nil, 'plugin: missing plugin source (spec[1] or spec.src)')
@@ -949,7 +949,8 @@ do
         if trace then
           vim.notify('plugin: loading ' .. vim.inspect(spec.src) .. '\n' .. debug.traceback('', 2))
         end
-        local ok, err = pcall(vim.pack.add, { spec.src }, { confirm = not skip_dialog })
+        local pack_spec = spec.version and { src = spec.src, version = spec.version } or spec.src
+        local ok, err = pcall(vim.pack.add, { pack_spec }, { confirm = not skip_dialog })
         loading = false
 
         if not ok then
