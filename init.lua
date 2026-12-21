@@ -550,7 +550,7 @@ do
   map('<leader>cC', function() vim.lsp.codelens.run() end, 'n', 'Run codelens')
 
   del('gO')
-  map('<leader>co', function() vim.lsp.buf.document_symbol() end, 'n', 'Document symbols')
+  map('<leader>co', function() vim.lsp.buf.document_symbol() end, 'n', 'Document symbols') -- TODO: use outline.nvim instead
 
   -- del('<C-s>', 'i') -- 'Save file' in normal mode
   -- map('<C-s>', function() vim.lsp.buf.signature_help() end, 'i', 'Signature help')
