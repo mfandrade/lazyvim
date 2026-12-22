@@ -1050,11 +1050,10 @@ do
       setup = function() vim.cmd.colorscheme 'tokyonight-storm' end
     },
     { src = 'xiyaowong/transparent.nvim', -- {{{
-      cmd = 'TransparentToggle',
+      on = 'UIEnter',
       setup = function()
-        local transparent = require('transparent')
-        transparent.setup({ exclude_groups = { 'CursorLine' } })
-        -- pcall(transparent.toggle)
+        require('transparent').setup({ exclude_groups = { 'CursorLine' } })
+        vim.cmd('TransparentEnable')
       end,
     }, -- }}}
     { src = 'nvim-mini/mini.icons', -- {{{
