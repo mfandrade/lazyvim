@@ -17,6 +17,11 @@ return {
     vim.lsp.enable('lua_ls')
 
     vim.lsp.config('ts_ls', {
+      init_options = {
+        tsserver =  {
+          fallbackPath = vim.fn.expand('~/.local/share/npm/bin/tsserver'),
+        },
+      },
       cmd = { 'typescript-language-server', '--stdio' },
       filetypes = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact' },
       root_markers = { 'tsconfig.json', 'jsconfig.json', 'package.json', '.git' },
