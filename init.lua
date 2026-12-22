@@ -48,6 +48,7 @@ do
   vim.opt.shortmess:append('Ic')
   -- }}}
   -- Panes {{{
+  vim.g.tmux_navigator_no_wrap = 1
   vim.o.splitbelow = true
   vim.o.splitright = true
   vim.o.winborder = 'rounded'
@@ -297,10 +298,10 @@ do
   map('<A-S-k>', ":copy '<-1<CR>gv=gv", 'x', 'Dup selection up')
 
   -- panes
-  map('<C-h>', '<C-w>h', 'n', 'Left pane', { remap = true })
-  map('<C-j>', '<C-w>j', 'n', 'Down pane', { remap = true })
-  map('<C-k>', '<C-w>k', 'n', 'Up pane', { remap = true })
-  map('<C-l>', '<C-w>l', 'n', 'Right pane', { remap = true })
+  map('<C-h>', '<C-w>h', 'n', nil, { remap = true })
+  map('<C-j>', '<C-w>j', 'n', nil, { remap = true })
+  map('<C-k>', '<C-w>k', 'n', nil, { remap = true })
+  map('<C-l>', '<C-w>l', 'n', nil, { remap = true })
 
   local step = vim.o.tabstop or 4
   local function resize_h(dir)
@@ -1056,6 +1057,17 @@ do
         vim.cmd('TransparentEnable')
       end,
     }, -- }}}
+    { src = 'christoomey/vim-tmux-navigator', -- {{{
+      on = 'UIEnter',
+      -- cmd = { 'TmuxNavigateLeft', 'TmuxNavigateDown', 'TmuxNavigateUp', 'TmuxNavigateRight', 'TmuxNavigatePrevious' },
+      setup = function()
+        vim.keymap.set('n', '<C-h>', '<cmd>TmuxNavigateLeft<CR>', { desc = 'Left pane' })
+        vim.keymap.set('n', '<C-j>', '<cmd>TmuxNavigateDown<CR>', { desc = 'Down pane' })
+        vim.keymap.set('n', '<C-k>', '<cmd>TmuxNavigateUp<CR>', { desc = 'Up pane' })
+        vim.keymap.set('n', '<C-l>', '<cmd>TmuxNavigateRight<CR>', { desc = 'Right pane' })
+        vim.keymap.set('n', '<C-\\>', '<cmd>TmuxNavigatePrevious<CR>', { desc = 'Prev pane' })
+      end,
+    }, -- }}}
     { src = 'nvim-mini/mini.icons', -- {{{
       on = 'UIEnter',
       setup = function()
@@ -1318,6 +1330,7 @@ do
       on = 'InsertEnter',
       setup = function() require('mini.pairs').setup({}) end,
     }, -- }}}
+    -- util
     { src = 'saghen/blink.cmp', -- {{{
       version = vim.version.range('1.*'),
       on = 'InsertEnter',
