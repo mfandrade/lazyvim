@@ -332,17 +332,6 @@ do
   map('<leader>-', '<cmd>split<CR>', 'n', 'Split pane below')
   map('<leader>|', '<cmd>vsplit<CR>', 'n', 'Split pane right')
 
-  -- files (candidatos a integração com mini.files / mini.pick / mini.extra no futuro)
-  -- map('<leader>e', function()
-  --   for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-  --     local buf = vim.api.nvim_win_get_buf(win)
-  --     if vim.bo[buf].filetype == 'netrw' then
-  --       pcall(vim.api.nvim_win_close, win, false)
-  --       return
-  --     end
-  --   end
-  --   vim.cmd('Lexplore!')
-  -- end, 'n', 'Toggle file explorer')
   map('<leader>ff', ':find ', 'n', 'find: [f]ile', { silent = false })
   map('<leader>f/', ':grep ', 'n', 'find: Grep', { silent = false })
   map('<leader>fw', function()
@@ -500,6 +489,7 @@ do
   map('<leader>C', toggle_vim_opt('conceallevel', { 0, 3, 1 }), 'n', 'Toggle conceallevel')
   map('<leader>l', toggle_numbering, 'n', 'Toggle line numbering')
   map('<leader>z', toggle_zoom, 'n', 'Toggle zoom')
+  map('<leader>e', '<cmd>MiniFiles<CR>', 'n', 'File explorer')
   map('<leader>T', '<cmd>TransparentToggle<CR>', 'n', 'Toggle transparent background')
   map('<leader>gg', '<cmd>LazyGit<CR>', 'n', 'Open LazyGit (git utility)')
   -- map('<leader>o', '<cmd>Outline<CR>', 'n', 'Open Outline (symbols pane)') -- moved to code: Outline
@@ -1331,6 +1321,32 @@ do
       setup = function() require('mini.pairs').setup({}) end,
     }, -- }}}
     -- util
+    { src = 'nvim-mini/mini.files', -- {{{
+      cmd = 'MiniFiles',
+      setup = function()
+        require('mini.files').setup({
+          options = {
+            use_as_default_explorer = true,
+          },
+          mappings = {
+            close = '<Esc>',
+            synchronize = '<C-s>',
+          },
+          windows = {
+            preview = true,
+            width_focus = 20,
+            width_preview = 40,
+          },
+        })
+        vim.api.nvim_create_user_command('MiniFiles', function(opts)
+          local mf = require('mini.files')
+          if not mf.close() then
+            local target = opts.args ~= '' and opts.args or vim.api.nvim_buf_get_name(0)
+            mf.open(vim.uv.fs_stat(target) and target or vim.uv.cwd(), true)
+          end
+        end, { nargs = '?', complete = 'dir' })
+      end,
+    }, -- }}}
     { src = 'saghen/blink.cmp', -- {{{
       version = vim.version.range('1.*'),
       on = 'InsertEnter',
