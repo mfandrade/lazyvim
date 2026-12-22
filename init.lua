@@ -316,7 +316,7 @@ do
 
   local function resize_v(dir)
     local has_below = vim.fn.winnr('j') ~= vim.fn.winnr()
-    local sign = (has_below and 1 or -1) * (dir == 'down' and -1 or 1)
+    local sign = (has_below and 1 or -1) * (dir == 'up' and -1 or 1)
     local delta = step * sign
 
     vim.cmd.resize({
