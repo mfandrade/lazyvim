@@ -500,7 +500,7 @@ do
   map('<leader>l', toggle_numbering, 'n', 'Toggle line numbering')
   map('<leader>z', toggle_zoom, 'n', 'Toggle zoom')
   map('<leader>T', '<cmd>TransparentToggle<CR>', 'n', 'Toggle transparent background')
-  map('<leader>g', '<cmd>LazyGit<CR>', 'n', 'Open LazyGit (git utility)')
+  map('<leader>gg', '<cmd>LazyGit<CR>', 'n', 'Open LazyGit (git utility)')
   -- map('<leader>o', '<cmd>Outline<CR>', 'n', 'Open Outline (symbols pane)') -- moved to code: Outline
 
   -- lsp and diagnostics
